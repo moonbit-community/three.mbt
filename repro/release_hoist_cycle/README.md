@@ -25,7 +25,12 @@ does track these dependencies; the trait-object edge just puts the value and the
 constant in one component whose order is then arbitrary. Hoisted literals have no
 dependencies, so emitting them before every top-level initializer would fix it.
 
-In the three.js port this hits module-level nodes whose class refers back to them (e.g.
-`depth`, whose `NodeClass::assign` checks `physical_equal(node, depth)`, mirroring
+In the three.js port this hit module-level nodes whose class referred back to them (e.g.
+`depth`, whose former `NodeClass::assign` checked `physical_equal(node, depth)`, mirroring
 upstream's `depth.assign = ...`). Debug builds do not hoist and are unaffected; whether a
 release build fails depends on the program, so it can appear after unrelated changes.
+
+moonc 1.0.0-rc2 rejects such cycles at link time ("cyclic initialization of toplevel
+value"), and the port no longer has them: `depth` sets `assign_override` on the instance,
+and `ScreenNode` reaches `screenSize` and `screenCoordinate` through
+`module_node_singleton` (see PORTING.md).

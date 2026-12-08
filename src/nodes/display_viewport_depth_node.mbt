@@ -47,17 +47,6 @@ pub impl NodeClass for ViewportDepthNode with fn generate(
 }
 
 ///|
-/// `depth.assign( value )` is `depthBase( value )` (upstream overrides `assign` on the
-/// `depth` instance).
-pub impl NodeClass for ViewportDepthNode with fn assign(_, node, value) {
-  if physical_equal(node, depth) {
-    Some(depth_base(value))
-  } else {
-    None
-  }
-}
-
-///|
 pub impl NodeClass for ViewportDepthNode with fn setup(self, _, builder) {
   let scope = self.scope
   let value = self.value_node
@@ -290,7 +279,11 @@ fn depth_base(value : TslValue) -> Node {
 /// `depth`: the fragment depth; `depth.assign( value )` writes it.
 pub let depth : Node = module_nodes(
   "nodes/display/ViewportDepthNode.js:depth",
-  fn() { ViewportDepthNode::new(ViewportDepthNode::depth()) },
+  fn() {
+    let n = ViewportDepthNode::new(ViewportDepthNode::depth())
+    n.assign_override = Some(depth_base)
+    n
+  },
 )
 
 ///|

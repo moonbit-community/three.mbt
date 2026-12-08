@@ -786,8 +786,8 @@ pub fn Node::get(self : Node, value : String) -> Node {
 /// `assign( value )`: adds `this = value` to the current stack. Returns `this`.
 pub fn Node::assign_node(self : Node, value : &IntoTsl) -> Node {
   let value = value.to_tsl()
-  if self.class_.assign(self, value) is Some(n) {
-    return n
+  if self.assign_override is Some(f) {
+    return f(value)
   }
   match StackNode::of(self) {
     None => {

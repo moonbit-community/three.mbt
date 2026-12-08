@@ -3549,6 +3549,7 @@ pub(all) struct Node {
   mut stack_trace : StackTrace?
   mut update_override : ((Node, NodeFrame) -> Bool?)?
   mut update_reference_override : ((Node, NodeUpdateState) -> @core.JsValue)?
+  mut assign_override : ((TslValue) -> Node)?
 }
 pub fn Node::_build_variable(Self, NodeBuilder, NodeData, String?) -> String
 pub fn Node::_check_flow_block(Self, NodeBuilder, NodeData) -> Unit
@@ -10352,7 +10353,6 @@ pub(open) trait NodeClass {
   fn call(Self, Node, Array[TslValue]) -> Node? = _
   fn on_update(Self, Node, (Node, NodeFrame) -> Bool?, String) -> Node? = _
   fn set_atomic(Self, Node, Bool) -> Node? = _
-  fn assign(Self, Node, TslValue) -> Node? = _
   fn set_size(Self, Node, Double, Double) -> Bool = _
 }
 

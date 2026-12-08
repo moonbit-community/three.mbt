@@ -843,10 +843,16 @@ machine (Apple M2 Ultra, Chromium in the Claude desktop app's browser pane).
   exact when only one is set.
 - Release JS builds can fail at load with "Cannot access ... before initialization"
   (moon 0.1.20261102): a compiler-hoisted literal is emitted after a module-level node
-  whose class refers back to it through a trait object (e.g. `depth` and its
-  `NodeClass::assign`). Minimal repro and analysis: `repro/release_hoist_cycle`. Whether
-  a given program hits it depends on what it links; debug builds are unaffected, so the
-  examples load the debug build first.
+  whose class refers back to it through a trait object (e.g. `depth`, whose class's
+  `assign` used to compare with it). Minimal repro and analysis:
+  `repro/release_hoist_cycle`. Whether a given program hits it depends on what it links;
+  debug builds are unaffected, so the examples load the debug build first.
+- moonc 1.0.0-rc2 rejects such back references outright ("cyclic initialization of
+  toplevel value"). `depth` now sets `Node.assign_override` directly on its instance
+  (mirroring upstream's `depth.assign = ...` and replacing `NodeClass::assign`), while
+  `ScreenNode`'s `setup` and `generate` obtain `screenSize` and `screenCoordinate`
+  through `module_node_singleton` rather than naming the top-level lets, breaking the
+  cycle without `fn init` roots so unused nodes remain dead-code-eliminated.
 - Earlier notes still apply: Raycaster's `false` stop is not supported, copying between
   unrelated classes aborts, and `PropertyBinding` does not bind integer enums or texture
   slots.

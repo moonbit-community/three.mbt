@@ -110,6 +110,8 @@ pub(all) struct Node {
   mut update_override : ((Node, NodeFrame) -> Bool?)?
   /// `this.updateReference = callback.bind( this )` from `onReference`.
   mut update_reference_override : ((Node, NodeUpdateState) -> @core.JsValue)?
+  /// `this.assign = ( value ) => ...` (`depth.assign`); overrides the chained `assign`.
+  mut assign_override : ((TslValue) -> Node)?
 }
 
 ///|
@@ -182,9 +184,6 @@ pub(open) trait NodeClass {
   /// `setAtomic( value )` of WorkgroupInfoNode and StorageBufferNode; `None` for other
   /// classes (a `TypeError` upstream).
   fn set_atomic(Self, Node, Bool) -> Node? = _
-  /// An instance's own `assign` (upstream `depth.assign = ( value ) => ...`); `None`
-  /// uses the chained `assign`.
-  fn assign(Self, Node, TslValue) -> Node? = _
   /// `setSize( width, height )` of PassNode and RTTNode; `false` for other classes (a
   /// `TypeError` upstream).
   fn set_size(Self, Node, Double, Double) -> Bool = _
@@ -519,14 +518,6 @@ pub fn Node::set_size(self : Node, width : Double, height : Double) -> Unit {
 }
 
 ///|
-impl NodeClass with fn assign(self, node, value) {
-  match self.parent() {
-    Some(p) => p.assign(node, value)
-    None => None
-  }
-}
-
-///|
 impl NodeClass with fn set_atomic(self, node, value) {
   match self.parent() {
     Some(p) => p.set_atomic(node, value)
@@ -585,6 +576,7 @@ pub fn Node::alloc(node_type? : String) -> Node {
     stack_trace: None,
     update_override: None,
     update_reference_override: None,
+    assign_override: None,
   }
   if node_capture_stack_trace.val {
     node.stack_trace = Some(StackTrace::new())

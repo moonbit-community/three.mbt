@@ -86,7 +86,7 @@ pub impl NodeClass for ScreenNode with fn setup(self, node, _) {
   } else if scope == ScreenNode::viewport() {
     uniform(_screen_node_viewport_vec).set_group(render_group)
   } else {
-    vec2(screen_coordinate.div(screen_size))
+    vec2(screen_coordinate_node().div(screen_size_node()))
   }
   let mut update_type = NodeUpdateType::none()
   if self.scope == ScreenNode::size() || self.scope == ScreenNode::viewport() {
@@ -103,7 +103,7 @@ pub impl NodeClass for ScreenNode with fn generate(self, node, builder, _) {
     if builder.is_flip_y() {
       // follow webgpu standards
       let size = match
-        builder.get_node_properties(screen_size).get_node("outputNode") {
+        builder.get_node_properties(screen_size_node()).get_node("outputNode") {
         Some(n) => n.build(builder)
         None =>
           abort("TypeError: Cannot read properties of null (reading 'build')")
@@ -188,18 +188,26 @@ pub let screen_uv : Node = module_nodes(
 )
 
 ///|
+fn screen_size_node() -> Node {
+  module_node_singleton("nodes/display/ScreenNode.js:screenSize", fn() {
+    ScreenNode::new(ScreenNode::size())
+  })
+}
+
+///|
+fn screen_coordinate_node() -> Node {
+  module_node_singleton("nodes/display/ScreenNode.js:screenCoordinate", fn() {
+    ScreenNode::new(ScreenNode::coordinate())
+  })
+}
+
+///|
 /// `screenSize`: the screen size in physical pixels.
-pub let screen_size : Node = module_nodes(
-  "nodes/display/ScreenNode.js:screenSize",
-  fn() { ScreenNode::new(ScreenNode::size()) },
-)
+pub let screen_size : Node = screen_size_node()
 
 ///|
 /// `screenCoordinate`: the fragment's position in physical pixels.
-pub let screen_coordinate : Node = module_nodes(
-  "nodes/display/ScreenNode.js:screenCoordinate",
-  fn() { ScreenNode::new(ScreenNode::coordinate()) },
-)
+pub let screen_coordinate : Node = screen_coordinate_node()
 
 ///|
 /// `viewport`: the viewport rectangle `( x, y, width, height )` in physical pixels.
