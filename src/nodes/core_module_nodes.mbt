@@ -69,6 +69,19 @@ pub fn[T] module_nodes(key : String, f : () -> T) -> T {
 }
 
 ///|
+/// Returns the single node created for `key`, running `module_nodes(key, f)` on the
+/// first call and returning the cached node thereafter. Used when a `NodeClass`'s own
+/// methods need a module-level singleton of that same class (`screenSize`,
+/// `screenCoordinate`), where naming the top-level `let` directly would form a cyclic
+/// initialization.
+fn module_node_singleton(key : String, f : () -> Node) -> Node {
+  match _module_node_ids_created.get(key) {
+    Some((_, [node, ..])) => node
+    _ => module_nodes(key, f)
+  }
+}
+
+///|
 /// `(key, first id, count, MoonBit file, calls, upstream classes, created classes)` for
 /// every statement upstream creates nodes in at module load. Top-level lets are
 /// initialized at load (those a program does not reach are dropped), so `calls` is 1 and

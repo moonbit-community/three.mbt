@@ -447,8 +447,9 @@ const out = lines.join( '\n' ) + '\n';
 console.log( `${entries.length} statements create ${firstRuntimeId} nodes; Three.TSL.js alone: ${tslAlone.next}, Three.WebGPU.js alone: ${webgpuAlone.next}` );
 console.log( bundleNote );
 
-// The port side: every `module_nodes( "<key>", ... )` in src/ (tests excluded) names a
-// table key, and no key is used twice. Keys without a call are listed (not ported).
+// The port side: every `module_nodes( "<key>", ... )` or `module_node_singleton( "<key>", ... )`
+// in src/ (tests excluded) names a table key, and no key is used twice. Keys without a call are
+// listed (not ported).
 const used = new Map();
 ( function scan( dir ) {
 
@@ -461,7 +462,7 @@ const used = new Map();
 
 		} else if ( f.name.endsWith( '.mbt' ) && ! f.name.endsWith( '_test.mbt' ) ) {
 
-			for ( const m of fs.readFileSync( p, 'utf8' ).matchAll( /module_nodes\(\s*"([^"]+)"/g ) ) {
+			for ( const m of fs.readFileSync( p, 'utf8' ).matchAll( /module_node(?:s|_singleton)\(\s*"([^"]+)"/g ) ) {
 
 				if ( ! used.has( m[ 1 ] ) ) used.set( m[ 1 ], [] );
 				used.get( m[ 1 ] ).push( path.relative( repoRoot, p ) );
