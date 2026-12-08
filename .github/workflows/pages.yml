@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MOONBIT_VERSION: 0.10.21+06da1ed44
+  MOONBIT_VERSION: latest
 
 jobs:
   build:
