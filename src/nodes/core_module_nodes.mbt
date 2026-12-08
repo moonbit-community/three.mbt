@@ -11,10 +11,11 @@ priv struct ModuleNodeScope {
 let _module_node_scope : Ref[ModuleNodeScope?] = Ref(None)
 
 ///|
-/// `(calls, nodes created)` for every key `module_nodes` ran. The class names are only
-/// read by `module_node_ids_status`: nothing on the load-time path may use a string
-/// constant, because the release JS build can emit a hoisted literal after the
-/// module-level lets that run `module_nodes` ("Cannot access ... before initialization").
+/// `(calls, nodes created)` for every key `module_nodes` ran. `module_node_singleton`
+/// reads the nodes to return a key's node once made; the class names are only read by
+/// `module_node_ids_status`. Nothing on the load-time path may use a string constant,
+/// because the release JS build can emit a hoisted literal after the module-level lets
+/// that run `module_nodes` ("Cannot access ... before initialization").
 let _module_node_ids_created : Map[String, (Int32, Array[Node])] = Map::from_array([],
 )
 
@@ -69,15 +70,20 @@ pub fn[T] module_nodes(key : String, f : () -> T) -> T {
 }
 
 ///|
-/// Returns the single node created for `key`, running `module_nodes(key, f)` on the
-/// first call and returning the cached node thereafter. Used when a `NodeClass`'s own
-/// methods need a module-level singleton of that same class (`screenSize`,
-/// `screenCoordinate`), where naming the top-level `let` directly would form a cyclic
-/// initialization.
+/// Returns the single node created for `key`: the cached one if `module_nodes(key, f)` has
+/// already run (from here or from the top-level let), otherwise `module_nodes(key, f)`.
+/// Used when a `NodeClass`'s own methods need a module-level singleton of that same class
+/// (`screenSize`, `screenCoordinate`), where naming the top-level `let` directly would
+/// form a cyclic initialization. `f` must create exactly that one node, so that the node
+/// recorded for `key` is the node `f` returned.
 fn module_node_singleton(key : String, f : () -> Node) -> Node {
   match _module_node_ids_created.get(key) {
-    Some((_, [node, ..])) => node
-    _ => module_nodes(key, f)
+    Some((_, [node])) => node
+    Some((_, nodes)) =>
+      abort(
+        "module_node_singleton: \{key} created \{nodes.length()} nodes, expected 1",
+      )
+    None => module_nodes(key, f)
   }
 }
 
