@@ -40,12 +40,15 @@ function chunkIdent( key ) {
 // Lines of a `#|` string join with "\n" and have no terminator, so a string maps to
 // its split('\n') one to one. `#|` is raw: backslashes, `\{` and `$` need no escaping.
 // Anything else the lexer could treat as a line break or reject is refused here,
-// rather than being emitted wrongly. So is a space or tab at the very end of the
+// rather than being emitted wrongly (U+2028 and U+2029 are lexing errors since moonc
+// 1.0.0-rc2). So is a space or tab at the very end of the
 // string: moonfmt keeps them on inner `#|` lines but strips them from the last one.
 export function mbtStringLines( text ) {
 
 	const bad = text.match( /[\u0000-\u0008\u000b-\u001f\u007f]/ );
 	if ( bad !== null ) throw new Error( `control character U+${ bad[ 0 ].charCodeAt( 0 ).toString( 16 ) } cannot appear in a #| string` );
+	const separator = text.match( /[\u2028\u2029]/ );
+	if ( separator !== null ) throw new Error( `line separator U+${ separator[ 0 ].charCodeAt( 0 ).toString( 16 ) } cannot appear in a #| string` );
 	if ( ! text.isWellFormed() ) throw new Error( 'lone surrogate cannot appear in a #| string' );
 	if ( /[ \t]$/.test( text ) ) throw new Error( 'moonfmt would strip the space or tab at the end of this string' );
 

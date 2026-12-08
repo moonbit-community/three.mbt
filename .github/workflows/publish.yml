@@ -2,8 +2,8 @@ name: publish-package
 
 # Publishes the module at the repository root (moonbit-community/three) to mooncakes and
 # tags the published commit v<version>. Run it by hand from the Actions tab after bumping
-# `version` in moon.mod. Follows moonbit-community/.github's publish template; the toolchain
-# is pinned to the one CI verifies with.
+# `version` in moon.mod. Follows moonbit-community/.github's publish template; like CI, it
+# uses the latest stable toolchain.
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
 permissions: {}
 
 env:
-  MOONBIT_VERSION: 0.10.21+06da1ed44
+  MOONBIT_VERSION: latest
 
 jobs:
   publish:
