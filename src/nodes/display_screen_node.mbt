@@ -86,7 +86,7 @@ pub impl NodeClass for ScreenNode with fn setup(self, node, _) {
   } else if scope == ScreenNode::viewport() {
     uniform(_screen_node_viewport_vec).set_group(render_group)
   } else {
-    vec2(screen_coordinate.div(screen_size))
+    vec2(_screen_coordinate.val.unwrap().div(_screen_size.val.unwrap()))
   }
   let mut update_type = NodeUpdateType::none()
   if self.scope == ScreenNode::size() || self.scope == ScreenNode::viewport() {
@@ -102,6 +102,7 @@ pub impl NodeClass for ScreenNode with fn generate(self, node, builder, _) {
     let mut coord = builder.get_frag_coord()
     if builder.is_flip_y() {
       // follow webgpu standards
+      let screen_size = _screen_size.val.unwrap()
       let size = match
         builder.get_node_properties(screen_size).get_node("outputNode") {
         Some(n) => n.build(builder)
@@ -200,6 +201,21 @@ pub let screen_coordinate : Node = module_nodes(
   "nodes/display/ScreenNode.js:screenCoordinate",
   fn() { ScreenNode::new(ScreenNode::coordinate()) },
 )
+
+///|
+/// `screenSize` and `screenCoordinate` as `ScreenNode`'s own methods read them, set by
+/// `init`. Both are `ScreenNode`s, so naming the lets in those methods would make the
+/// lets' initializers reach themselves, which moonc rejects as a cyclic initialization.
+let _screen_size : Ref[Node?] = Ref(None)
+
+///|
+let _screen_coordinate : Ref[Node?] = Ref(None)
+
+///|
+fn init {
+  _screen_size.val = Some(screen_size)
+  _screen_coordinate.val = Some(screen_coordinate)
+}
 
 ///|
 /// `viewport`: the viewport rectangle `( x, y, width, height )` in physical pixels.

@@ -847,6 +847,10 @@ machine (Apple M2 Ultra, Chromium in the Claude desktop app's browser pane).
   `NodeClass::assign`). Minimal repro and analysis: `repro/release_hoist_cycle`. Whether
   a given program hits it depends on what it links; debug builds are unaffected, so the
   examples load the debug build first.
+- moonc 1.0.0-rc2 rejects such back references outright ("cyclic initialization of
+  toplevel value"). `ViewportDepthNode`'s `assign` and `ScreenNode`'s `setup` and
+  `generate` read `depth`, `screenSize` and `screenCoordinate` from private refs that an
+  `init` block fills, not from the lets.
 - Earlier notes still apply: Raycaster's `false` stop is not supported, copying between
   unrelated classes aborts, and `PropertyBinding` does not bind integer enums or texture
   slots.

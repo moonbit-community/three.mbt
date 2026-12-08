@@ -50,7 +50,7 @@ pub impl NodeClass for ViewportDepthNode with fn generate(
 /// `depth.assign( value )` is `depthBase( value )` (upstream overrides `assign` on the
 /// `depth` instance).
 pub impl NodeClass for ViewportDepthNode with fn assign(_, node, value) {
-  if physical_equal(node, depth) {
+  if physical_equal(node, _depth.val.unwrap()) {
     Some(depth_base(value))
   } else {
     None
@@ -292,6 +292,17 @@ pub let depth : Node = module_nodes(
   "nodes/display/ViewportDepthNode.js:depth",
   fn() { ViewportDepthNode::new(ViewportDepthNode::depth()) },
 )
+
+///|
+/// `depth` as `assign` reads it, set by `init`. `depth` is a `ViewportDepthNode`, so
+/// naming the let in `assign` would make its initializer reach itself, which moonc
+/// rejects as a cyclic initialization.
+let _depth : Ref[Node?] = Ref(None)
+
+///|
+fn init {
+  _depth.val = Some(depth)
+}
 
 ///|
 /// `linearDepth( valueNode = null )`: the linear depth of a depth value, or of the
