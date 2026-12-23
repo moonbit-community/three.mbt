@@ -7,12 +7,8 @@ import {
   "moonbit-community/three/addons/tsl",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [ "start", "set_assets", "resize", "set_bloom", "set_auto_rotate" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

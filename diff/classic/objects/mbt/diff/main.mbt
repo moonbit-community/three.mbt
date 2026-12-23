@@ -19,7 +19,7 @@ extern "js" fn write_results(path : String, value : @core.JsValue) -> Unit =
   #|}))
 
 ///|
-extern "js" fn arg(index : Int) -> String = "(i) => process.argv[i]"
+extern "js" fn arg(index : Int32) -> String = "(i) => process.argv[i]"
 
 ///|
 extern "js" fn js_is_nullish(v : @core.JsValue) -> Bool = "(v) => v === null || v === undefined"
@@ -31,10 +31,10 @@ extern "js" fn js_array() -> @core.JsValue = "() => []"
 extern "js" fn js_push(a : @core.JsValue, v : @core.JsValue) -> Unit = "(a, v) => { a.push(v); }"
 
 ///|
-extern "js" fn js_len(a : @core.JsValue) -> Int = "(a) => a.length"
+extern "js" fn js_len(a : @core.JsValue) -> Int32 = "(a) => a.length"
 
 ///|
-extern "js" fn js_at(a : @core.JsValue, i : Int) -> @core.JsValue = "(a, i) => a[i]"
+extern "js" fn js_at(a : @core.JsValue, i : Int32) -> @core.JsValue = "(a, i) => a[i]"
 
 ///|
 extern "js" fn js_sort_hits(a : @core.JsValue) -> Unit = "(a) => { a.sort((x, y) => x.distance - y.distance); }"
@@ -65,7 +65,7 @@ fn num(v : @core.JsValue) -> Double {
 }
 
 ///|
-fn int(v : @core.JsValue) -> Int {
+fn int(v : @core.JsValue) -> Int32 {
   (v.cast() : Double).to_int()
 }
 
@@ -161,7 +161,11 @@ fn build_geometry(g : @core.JsValue) -> @core.BufferGeometry {
       ignore(
         geo.set_attribute(
           "uv",
-          @core.InterleavedBufferAttribute::new(ib, 2, int(spec.get("uvOffset"))),
+          @core.InterleavedBufferAttribute::new(
+            ib,
+            2,
+            int(spec.get("uvOffset")),
+          ),
         ),
       )
     }
@@ -243,20 +247,31 @@ fn build_geometry(g : @core.JsValue) -> @core.BufferGeometry {
   if has(g, "groups") {
     for group in items(g.get("groups")) {
       let parts = items(group)
-      let count = if js_is_nullish(parts[1]) { js_infinity() } else { num(parts[1]) }
+      let count = if js_is_nullish(parts[1]) {
+        js_infinity()
+      } else {
+        num(parts[1])
+      }
       geo.add_group(int(parts[0]), count, material_index=int(parts[2]))
     }
   }
   if has(g, "drawRange") {
     let parts = items(g.get("drawRange"))
-    let count = if js_is_nullish(parts[1]) { js_infinity() } else { num(parts[1]) }
+    let count = if js_is_nullish(parts[1]) {
+      js_infinity()
+    } else {
+      num(parts[1])
+    }
     geo.set_draw_range(int(parts[0]), count)
   }
   geo
 }
 
 ///|
-fn material_of(m : @core.JsValue, make : () -> @core.Material) -> @core.Material {
+fn material_of(
+  m : @core.JsValue,
+  make : () -> @core.Material,
+) -> @core.Material {
   let material = make()
   if !js_is_nullish(m) {
     material.side = int(m.get("side"))
@@ -265,10 +280,7 @@ fn material_of(m : @core.JsValue, make : () -> @core.Material) -> @core.Material
 }
 
 ///|
-fn slot(
-  n : @core.JsValue,
-  make : () -> @core.Material,
-) -> @core.MaterialSlot {
+fn slot(n : @core.JsValue, make : () -> @core.Material) -> @core.MaterialSlot {
   if has(n, "materials") {
     Multiple(items(n.get("materials")).map(m => material_of(m, make)))
   } else {
@@ -301,7 +313,7 @@ fn build_skeleton(spec : @core.JsValue) -> BuiltBones {
   for r in roots {
     r.update_matrix_world(force=true)
   }
-  { bones, roots, skeleton: @core.Skeleton::new(bones~) }
+  { bones, roots, skeleton: @core.Skeleton::new(bones~), }
 }
 
 ///|
@@ -318,7 +330,7 @@ fn pose_bones(built : BuiltBones, spec : @core.JsValue) -> Unit {
 let built_bones : Map[String, BuiltBones] = Map([])
 
 ///|
-fn matrix_from(a : Array[Double], offset : Int) -> @math.Matrix4 {
+fn matrix_from(a : Array[Double], offset : Int32) -> @math.Matrix4 {
   @math.Matrix4::new().from_array(a, offset~)
 }
 
@@ -704,7 +716,12 @@ fn run_skeleton(s : @core.JsValue) -> @core.JsValue {
           bones.map(b => {
             list([
               arr3(b.position),
-              list([b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w]),
+              list([
+                b.quaternion.x,
+                b.quaternion.y,
+                b.quaternion.z,
+                b.quaternion.w,
+              ]),
               arr3(b.scale),
             ])
           }),
@@ -1008,7 +1025,9 @@ fn run_batched(s : @core.JsValue) -> @core.JsValue {
   )
   apply_transform(mesh, s.get("transform"))
   mesh.update_matrix_world(force=true)
-  guard mesh.kind is Mesh({ kind: BatchedMesh(b), .. }) else { abort("batched") }
+  guard mesh.kind is Mesh({ kind: BatchedMesh(b), .. }) else {
+    abort("batched")
+  }
   let geometries = items(s.get("geometries")).map(build_geometry)
   let out = []
   for op in items(s.get("ops")) {
@@ -1029,7 +1048,9 @@ fn run_batched(s : @core.JsValue) -> @core.JsValue {
         ignore(mesh.set_matrix_at(int(op[1]), matrix_from(nums(op[2]), 0)))
       "setColorAt" => {
         let c = nums(op[2])
-        ignore(mesh.set_color_at(int(op[1]), @math.Color::new(c[0], c[1], c[2])))
+        ignore(
+          mesh.set_color_at(int(op[1]), @math.Color::new(c[0], c[1], c[2])),
+        )
         let got = mesh.get_color_at(int(op[1]), @math.Color::new(0, 0, 0))
         out.push(list([got.r, got.g, got.b]))
       }

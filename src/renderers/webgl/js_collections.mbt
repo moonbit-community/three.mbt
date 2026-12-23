@@ -5,7 +5,7 @@
 
 ///|
 #external
-type JsWeakMap
+priv type JsWeakMap
 
 ///|
 extern "js" fn js_weak_map_new() -> JsWeakMap = "() => new WeakMap()"
@@ -32,8 +32,8 @@ extern "js" fn js_weak_map_delete(map : JsWeakMap, key : @core.JsValue) -> Unit 
 ///|
 /// A JS `WeakMap` from `K` (by identity, `JsValue::of(key)`) to `V`.
 #warnings("-unused_type_variable")
-pub struct WeakMap[K, V] {
-  priv map : JsWeakMap
+struct WeakMap[K, V] {
+  map : JsWeakMap
 }
 
 ///|

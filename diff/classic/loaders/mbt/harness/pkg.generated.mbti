@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-loaders/harness"
+
+import {
+  "moonbitlang/core/async/js_async",
+}
+
+// Values
+pub fn geometry_roundtrip(String) -> String
+
+pub fn material_roundtrip(String) -> String
+
+pub fn object_roundtrip(String) -> String
+
+pub fn object_roundtrip_async(String) -> @js_async.Promise[String]
+
+pub fn run_scenario(String) -> Unit
+
+pub fn warmup() -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

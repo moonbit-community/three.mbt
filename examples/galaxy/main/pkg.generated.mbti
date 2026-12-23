@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three-galaxy/main"
 
 import {
@@ -21,7 +21,6 @@ pub fn zoom(Double) -> Unit
 // Errors
 
 // Types and methods
-type App
 
 // Type aliases
 

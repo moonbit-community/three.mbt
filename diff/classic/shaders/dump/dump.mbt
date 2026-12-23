@@ -41,7 +41,11 @@ fn ser(v : @core.UniformValue) -> @core.JsValue {
         ("ref", of(a)),
       ])
     Matrix3(m) =>
-      obj([("t", of("matrix3")), ("e", @core.JsValue::from_array(m.elements)), ("ref", of(m))])
+      obj([
+        ("t", of("matrix3")),
+        ("e", @core.JsValue::from_array(m.elements)),
+        ("ref", of(m)),
+      ])
     Array(items) =>
       obj([
         ("t", of("array")),
@@ -64,7 +68,8 @@ fn ser_uniforms(m : Map[String, @core.Uniform]) -> @core.JsValue {
 ///|
 fn dfg(t : @core.Texture) -> @core.JsValue {
   let (w, h, depth, data) = match t.image() {
-    DataImage(i) => (of(i.width), of(i.height), of(i.depth), of(i.data.unwrap()))
+    DataImage(i) =>
+      (of(i.width), of(i.height), of(i.depth), of(i.data.unwrap()))
     _ => (of("x"), of("x"), of("x"), of("x"))
   }
   obj([
@@ -103,6 +108,7 @@ fn dfg(t : @core.Texture) -> @core.JsValue {
 }
 
 ///|
+#export_name("dump")
 pub fn dump() -> @core.JsValue {
   let chunks = []
   for k, v in @shaders.shader_chunk {
@@ -134,7 +140,10 @@ pub fn dump() -> @core.JsValue {
     ("groups", js_array(groups)),
     ("properties", js_array(properties)),
     ("vsm", js_array([of(@shaders.vsm_vertex), of(@shaders.vsm_fragment)])),
-    ("defaults", js_array([of(@core.default_vertex), of(@core.default_fragment)])),
+    (
+      "defaults",
+      js_array([of(@core.default_vertex), of(@core.default_fragment)]),
+    ),
     ("dfg", dfg(lut)),
     ("dfgSame", of(physical_equal(lut, @shaders.get_dfg_lut()))),
   ])

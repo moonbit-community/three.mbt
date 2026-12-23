@@ -28,15 +28,16 @@ let current : Ref[@webgl.WebGLRenderer?] = Ref(None)
 
 ///|
 let names : Array[String] = [
-  "unlit_box", "lights_directional", "lights_point", "lights_spot", "lights_hemisphere",
-  "shadow", "data_texture", "fog", "skinned_morph", "instancing", "lines_points",
-  "transparent", "render_to_texture", "helpers_grid_axes", "helpers_lights", "helpers_boxes_camera",
-  "helpers_skeleton",
-] +
+    "unlit_box", "lights_directional", "lights_point", "lights_spot", "lights_hemisphere",
+    "shadow", "data_texture", "fog", "skinned_morph", "instancing", "lines_points",
+    "transparent", "render_to_texture", "helpers_grid_axes", "helpers_lights", "helpers_boxes_camera",
+    "helpers_skeleton",
+  ] +
   objects_scene_names
 
 ///|
 /// The scene names, in page order.
+#export_name("scene_names")
 pub fn scene_names() -> Array[String] {
   names
 }
@@ -725,6 +726,7 @@ fn build(
 ///|
 /// Renders scene `name` into `canvas` with the port; false for an unknown name. The
 /// renderer stays alive (and its frame in the drawing buffer) until `release_scene`.
+#export_name("render_scene")
 pub fn render_scene(name : String, canvas : @webgl.HTMLCanvasElement) -> Bool {
   let renderer = @webgl.WebGLRenderer::new(
     canvas~,
@@ -745,15 +747,11 @@ pub fn render_scene(name : String, canvas : @webgl.HTMLCanvasElement) -> Bool {
 
 ///|
 /// Disposes the renderer of the last `render_scene` and releases its context.
+#export_name("release_scene")
 pub fn release_scene() -> Unit {
   if current.val is Some(renderer) {
     renderer.dispose()
     renderer.force_context_loss()
     current.val = None
   }
-}
-
-///|
-fn main {
-
 }

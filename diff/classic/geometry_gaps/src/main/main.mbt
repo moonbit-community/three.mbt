@@ -84,10 +84,7 @@ fn make(name : String) -> @core.BufferGeometry {
     "Tube0" => @geometries.TubeGeometry::new()
     "TubeC" =>
       @geometries.TubeGeometry::new(
-        path=@extras.CatmullRomCurve3::new(
-          points=catmull_points(),
-          closed=true,
-        ),
+        path=@extras.CatmullRomCurve3::new(points=catmull_points(), closed=true),
         tubular_segments=8,
         radius=0.5,
         radial_segments=4,
@@ -148,7 +145,10 @@ fn live(name : String) -> String {
       let e = @geometries.EdgesGeometry::new(geometry=src)
       src.set_attribute(
         "color",
-        @core.Float32BufferAttribute::new([1.0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1], 3),
+        @core.Float32BufferAttribute::new(
+          [1.0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1],
+          3,
+        ),
       )
       |> ignore
       json(e)
@@ -299,8 +299,9 @@ fn live(name : String) -> String {
 
 ///|
 /// `op|a|b`: what to do with geometries `a` (the target of `copy`) and `b`.
+#export_name("run")
 pub fn run(id : String) -> String {
-  let parts = id.split("|").map(s => s.to_string()).collect()
+  let parts = id.split("|").map(s => s.to_owned()).collect()
   let a = parts.get(1).unwrap_or("")
   let b = parts.get(2).unwrap_or("")
   match parts[0] {

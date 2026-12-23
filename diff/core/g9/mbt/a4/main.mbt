@@ -3,14 +3,18 @@
 // upstream side imports them), aligns the id counters, runs the scenario and calls `done`.
 
 ///|
-struct Env {
+priv struct Env {
   name : String
   canvas : @core.JsValue
   raw : @core.JsValue
 }
 
 ///|
-extern "js" fn env_note(env : @core.JsValue, label : String, value : @core.JsValue) -> Unit = "(e, l, v) => e.note( l, v )"
+extern "js" fn env_note(
+  env : @core.JsValue,
+  label : String,
+  value : @core.JsValue,
+) -> Unit = "(e, l, v) => e.note( l, v )"
 
 ///|
 fn Env::note(self : Env, label : String, value : @core.JsValue) -> Unit {
@@ -55,23 +59,25 @@ fn scenario(
   load : () -> Unit,
   run : (Env, () -> Unit) -> Unit,
 ) -> Unit {
-  scenarios[name] = { load, run }
+  scenarios[name] = { load, run, }
 }
 
 ///|
+#export_name("scenario_names")
 pub fn scenario_names() -> Array[String] {
   register()
   scenarios.keys().collect()
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(
   name : String,
   env : @core.JsValue,
   done : () -> Unit,
 ) -> Unit {
   register()
-  let env = { name, canvas: env.get("canvas"), raw: env }
+  let env = { name, canvas: env.get("canvas"), raw: env, }
   match scenarios.get(name) {
     Some(s) => {
       (s.load)()
@@ -97,11 +103,6 @@ fn register() -> Unit {
   register_ao()
   register_ssr()
   register_pass()
-}
-
-///|
-fn main {
-
 }
 
 ///|
@@ -131,7 +132,10 @@ fn camera() -> @core.Object3D {
 fn lit_scene() -> @core.Object3D {
   let scene = @core.Scene::new()
   scene.add(
-    @core.AmbientLight::new(color=@math.Color::from_hex(0x404040), intensity=1.0),
+    @core.AmbientLight::new(
+      color=@math.Color::from_hex(0x404040),
+      intensity=1.0,
+    ),
   )
   |> ignore
   let dl = @core.DirectionalLight::new(

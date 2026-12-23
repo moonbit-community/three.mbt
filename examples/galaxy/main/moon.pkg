@@ -3,12 +3,8 @@ import {
   "moonbitlang/core/math",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [ "start", "resize", "orbit", "zoom", "set_repel", "particle_count" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

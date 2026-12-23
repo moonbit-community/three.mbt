@@ -202,8 +202,9 @@ export function moonDefinitions( dir ) {
 		if ( ! f.endsWith( '.mbt' ) || f.endsWith( '_test.mbt' ) ) continue;
 		const text = fs.readFileSync( path.join( dir, f ), 'utf8' );
 		for ( const m of text.matchAll( /^pub (?:let|const|fn(?:\[[^\]]*\])?|async fn|extern "js" fn) ([A-Za-z_][A-Za-z0-9_]*)\b/gm ) ) values.add( m[ 1 ] );
-		for ( const m of text.matchAll( /^pub(?:\((?:all|open|readonly)\))? (struct|type|enum|suberror|trait) ([A-Z][A-Za-z0-9_]*)\b/gm ) ) {
+		for ( const m of text.matchAll( /^(?:pub(?:\((?:all|open|readonly)\))? )?(struct|type|enum|suberror|trait) ([A-Z][A-Za-z0-9_]*)\b/gm ) ) {
 
+			if ( m[ 1 ] === 'trait' && ! m[ 0 ].startsWith( 'pub' ) ) continue;
 			types.add( m[ 2 ] );
 			if ( m[ 1 ] === 'trait' ) traits.add( m[ 2 ] );
 

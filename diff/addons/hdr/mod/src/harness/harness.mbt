@@ -1,18 +1,28 @@
 // MoonBit side of the a3_hdr differential harness; run.mjs calls these exports.
 
 ///|
+#export_name("unzlib")
 pub fn unzlib(data : @core.TypedArray) -> @core.TypedArray {
   @libs.unzlib_sync(data)
 }
 
 ///|
+#export_name("unzlib_opts")
 pub fn unzlib_opts(
   data : @core.TypedArray,
   out : @core.JsValue,
   dict : @core.JsValue,
 ) -> @core.TypedArray {
-  let out : @core.TypedArray? = if out.is_undefined() { None } else { Some(out.cast()) }
-  let dictionary : @core.TypedArray? = if dict.is_undefined() { None } else { Some(dict.cast()) }
+  let out : @core.TypedArray? = if out.is_undefined() {
+    None
+  } else {
+    Some(out.cast())
+  }
+  let dictionary : @core.TypedArray? = if dict.is_undefined() {
+    None
+  } else {
+    Some(dict.cast())
+  }
   @libs.unzlib_sync(data, out?, dictionary?)
 }
 
@@ -38,10 +48,14 @@ fn image_js(image : @core.TextureImage) -> @core.JsValue {
       let o = obj()
       set(o, "width", @core.JsValue::of(img.width))
       set(o, "height", @core.JsValue::of(img.height))
-      set(o, "data", match img.data {
-        Some(d) => @core.JsValue::of(d)
-        None => @core.JsValue::undefined()
-      })
+      set(
+        o,
+        "data",
+        match img.data {
+          Some(d) => @core.JsValue::of(d)
+          None => @core.JsValue::undefined()
+        },
+      )
       o
     }
     TextureImage(t) => texture_js(t)
@@ -83,7 +97,7 @@ fn tex_data_js(d : @loaders.DataTexData) -> @core.JsValue {
     Some(e) => e
     None => obj()
   }
-  fn opt_int(k : String, v : Int?) {
+  fn opt_int(k : String, v : Int32?) {
     if v is Some(v) {
       set(o, k, @core.JsValue::of(v))
     }
@@ -121,50 +135,67 @@ fn done_load(
 extern "js" fn error_js(e : @core.JsValue) -> @core.JsValue = "(e) => ({ error: String(e && e.message), name: e && e.name })"
 
 ///|
-pub fn hdr_load(url : String, type_ : Int, use_setter : Bool, done : (@core.JsValue) -> Unit) -> Unit {
+#export_name("hdr_load")
+pub fn hdr_load(
+  url : String,
+  type_ : Int32,
+  use_setter : Bool,
+  done : (@core.JsValue) -> Unit,
+) -> Unit {
   let loader = @aloaders.HDRLoader::new()
   if use_setter {
     loader.set_data_type(type_) |> ignore
   } else {
     loader.type_ = type_
   }
-  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e))) |> ignore
+  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e)))
+  |> ignore
 }
 
 ///|
-pub fn rgbe_load(url : String, type_ : Int, done : (@core.JsValue) -> Unit) -> Unit {
+#export_name("rgbe_load")
+pub fn rgbe_load(
+  url : String,
+  type_ : Int32,
+  done : (@core.JsValue) -> Unit,
+) -> Unit {
   let loader = @aloaders.RGBELoader::new()
   loader.set_data_type(type_) |> ignore
-  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e))) |> ignore
+  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e)))
+  |> ignore
 }
 
 ///|
-pub fn hdr_parse(buffer : @core.JsValue, type_ : Int) -> @core.JsValue {
+#export_name("hdr_parse")
+pub fn hdr_parse(buffer : @core.JsValue, type_ : Int32) -> @core.JsValue {
   let loader = @aloaders.HDRLoader::new().set_data_type(type_)
   tex_data_js(loader.parse(buffer))
 }
 
 ///|
+#export_name("exr_load")
 pub fn exr_load(
   url : String,
-  type_ : Int,
-  format : Int,
-  part : Int,
+  type_ : Int32,
+  format : Int32,
+  part : Int32,
   done : (@core.JsValue) -> Unit,
 ) -> Unit {
   let loader = @aloaders.EXRLoader::new()
     .set_data_type(type_)
     .set_output_format(format)
     .set_part(part)
-  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e))) |> ignore
+  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e)))
+  |> ignore
 }
 
 ///|
+#export_name("exr_parse")
 pub fn exr_parse(
   buffer : @core.JsValue,
-  type_ : Int,
-  format : Int,
-  part : Int,
+  type_ : Int32,
+  format : Int32,
+  part : Int32,
 ) -> @core.JsValue {
   let loader = @aloaders.EXRLoader::new()
   loader.type_ = type_
@@ -174,28 +205,39 @@ pub fn exr_parse(
 }
 
 ///|
+#export_name("cube_load")
 pub fn cube_load(
   path : String,
   urls : FixedArray[String],
-  type_ : Int,
+  type_ : Int32,
   done : (@core.JsValue) -> Unit,
 ) -> Unit {
   let loader = @aloaders.HDRCubeTextureLoader::new().set_path(path)
   if type_ != 0 {
     loader.set_data_type(type_) |> ignore
   }
-  let texture = loader.load(Array::from_fixed_array(urls), on_load=t => done(describe_texture(texture_js(t))), on_error=e => done(error_js(e)))
+  let texture = loader.load(
+    Array::from_fixed_array(urls),
+    on_load=t => done(describe_texture(texture_js(t))),
+    on_error=e => done(error_js(e)),
+  )
   ignore(texture)
 }
 
 ///|
-pub fn ultra_load(url : String, type_ : Int, done : (@core.JsValue) -> Unit) -> Unit {
+#export_name("ultra_load")
+pub fn ultra_load(
+  url : String,
+  type_ : Int32,
+  done : (@core.JsValue) -> Unit,
+) -> Unit {
   let loader = @aloaders.UltraHDRLoader::new().set_data_type(type_)
-  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e))) |> ignore
+  loader.load(url, on_load=done_load(done), on_error=e => done(error_js(e)))
+  |> ignore
 }
 
 ///|
-extern "js" fn js_push(a : @core.JsValue, v : @core.JsValue) -> Int = "(a, v) => a.push(v)"
+extern "js" fn js_push(a : @core.JsValue, v : @core.JsValue) -> Int32 = "(a, v) => a.push(v)"
 
 ///|
 extern "js" fn js_new_array() -> @core.JsValue = "() => []"
@@ -206,6 +248,7 @@ extern "js" fn js_later(f : () -> Unit) -> Unit = "(f) => setTimeout(f, 50)"
 ///|
 /// Like the upstream side: resolves with `{ loaded, errs }` on load, or `{ errs }` once
 /// every corrupt face has reported its error.
+#export_name("cube_load_errors")
 pub fn cube_load_errors(
   path : String,
   urls : FixedArray[String],

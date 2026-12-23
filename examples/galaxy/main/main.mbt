@@ -14,7 +14,7 @@ const MAX_SPEED : Double = 3.0
 
 ///|
 /// The renderer, scene and camera once `start` has run.
-struct App {
+priv struct App {
   renderer : @three.Renderer
   camera : @three.Object3D
 }
@@ -263,6 +263,7 @@ fn place_camera(camera : @three.Object3D) -> Unit {
 /// Creates the renderer on `canvas` (CSS size `width` x `height`), builds the scene,
 /// seeds the particles and starts the animation loop. `on_ready` gets an error message, or
 /// `None`, plus the backend name ("WebGPU" or "WebGL").
+#export_name("start")
 pub fn start(
   canvas : @three.JsValue,
   width : Double,
@@ -357,6 +358,7 @@ pub fn start(
 
 ///|
 /// Follows a new CSS size of the canvas.
+#export_name("resize")
 pub fn resize(width : Double, height : Double) -> Unit {
   guard app.val is Some({ renderer, camera, }) else { return }
   renderer.set_size(width, height, update_style=false)
@@ -366,6 +368,7 @@ pub fn resize(width : Double, height : Double) -> Unit {
 
 ///|
 /// Rotates the orbit by a pointer drag of `dx`, `dy` pixels.
+#export_name("orbit")
 pub fn orbit(dx : Double, dy : Double) -> Unit {
   yaw.val -= dx * 0.005
   pitch.val = (pitch.val + dy * 0.005).clamp(min=-1.4, max=1.4)
@@ -374,6 +377,7 @@ pub fn orbit(dx : Double, dy : Double) -> Unit {
 
 ///|
 /// Zooms by a wheel delta.
+#export_name("zoom")
 pub fn zoom(delta : Double) -> Unit {
   distance.val = (distance.val * @math.exp(delta * 0.001)).clamp(
     min=2.0,
@@ -383,16 +387,13 @@ pub fn zoom(delta : Double) -> Unit {
 
 ///|
 /// While `on` is true the attractors push particles away instead of pulling them in.
+#export_name("set_repel")
 pub fn set_repel(on : Bool) -> Unit {
   repel.val = on
 }
 
 ///|
+#export_name("particle_count")
 pub fn particle_count() -> Int32 {
   COUNT
-}
-
-///|
-fn main {
-
 }

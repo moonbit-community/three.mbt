@@ -1,0 +1,19 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-g9-a5/main"
+
+import {
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn run_scenario(String, @core.JsValue, () -> Unit) -> Unit
+
+pub fn scenario_names() -> Array[String]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

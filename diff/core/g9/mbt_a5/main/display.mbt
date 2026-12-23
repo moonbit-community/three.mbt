@@ -22,7 +22,10 @@ fn register_display() -> Unit {
         @tsl.BloomNode::of(b).unwrap().set_resolution_scale(0.25) |> ignore
         b
       },
-      options={ ..no_options, after: Some(fn(pp) { pp.output_node.dispose() }) },
+      options={
+        ..no_options,
+        after: Some(fn(pp) { pp.output_node.dispose() }),
+      },
     )
   })
   scenario("a5_smaa", @tsl.load_display_smaa_node, fn(env, done) {
@@ -45,7 +48,7 @@ fn register_display() -> Unit {
         )
         p.mul(ao.r())
       },
-      options={ ..no_options, mrt: Some(normal_mrt) },
+      options={ ..no_options, mrt: Some(normal_mrt), },
     )
   })
   scenario("a5_outline", @tsl.load_display_outline_node, fn(env, done) {
@@ -62,30 +65,26 @@ fn register_display() -> Unit {
       .add(@tsl.OutlineNode::hidden_edge(o))
     })
   })
-  scenario(
-    "a5_film_chromatic_lut",
-    no_modules,
-    fn(env, done) {
-      pipeline(env, done, 2, fn(p, _, _, _) {
-        let data = @core.TypedArray::uint8(4 * 4 * 4 * 4)
-        for i in 0..<data.length() {
-          data.set(i, (i * 37 % 256).to_double())
-        }
-        let lut = @core.Data3DTexture::new(data~, width=4, height=4, depth=4)
-        lut.set_needs_update(true)
-        let ca = @tsl.chromatic_aberration(
-          p,
-          strength=1.5,
-          center=@nodes.vec2_of([0.5, 0.5]),
-          scale=1.2,
-        )
-        @tsl.film(
-          @tsl.lut3_d(ca, @nodes.texture3d(lut), 4, @nodes.uniform(0.8)),
-          intensity_node=@nodes.uniform(0.4),
-        )
-      })
-    },
-  )
+  scenario("a5_film_chromatic_lut", no_modules, fn(env, done) {
+    pipeline(env, done, 2, fn(p, _, _, _) {
+      let data = @core.TypedArray::uint8(4 * 4 * 4 * 4)
+      for i in 0..<data.length() {
+        data.set(i, (i * 37 % 256).to_double())
+      }
+      let lut = @core.Data3DTexture::new(data~, width=4, height=4, depth=4)
+      lut.set_needs_update(true)
+      let ca = @tsl.chromatic_aberration(
+        p,
+        strength=1.5,
+        center=@nodes.vec2_of([0.5, 0.5]),
+        scale=1.2,
+      )
+      @tsl.film(
+        @tsl.lut3_d(ca, @nodes.texture3d(lut), 4, @nodes.uniform(0.8)),
+        intensity_node=@nodes.uniform(0.4),
+      )
+    })
+  })
   scenario(
     "a5_motion_blur_sepia",
     fn() {
@@ -106,18 +105,15 @@ fn register_display() -> Unit {
             ]),
           ])
         },
-        options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box) },
+        options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box), },
       )
     },
   )
   scenario("a5_after_image", @tsl.load_display_after_image_node, fn(env, done) {
-    pipeline(
-      env,
-      done,
-      3,
-      fn(p, _, _, _) { @tsl.after_image(p, damp=0.9) },
-      options={ ..no_options, step: Some(move_box) },
-    )
+    pipeline(env, done, 3, fn(p, _, _, _) { @tsl.after_image(p, damp=0.9) }, options={
+      ..no_options,
+      step: Some(move_box),
+    })
   })
   scenario("a5_fsr1", @tsl.load_display_fsr1_node, fn(env, done) {
     pipeline(env, done, 2, fn(p, _, _, _) {
@@ -154,7 +150,7 @@ fn register_display() -> Unit {
           c,
         )
       },
-      options={ ..no_options, mrt: Some(normal_mrt) },
+      options={ ..no_options, mrt: Some(normal_mrt), },
     )
   })
   scenario(
@@ -222,7 +218,7 @@ fn register_temporal() -> Unit {
           c,
         )
       },
-      options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box) },
+      options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box), },
     )
   })
   scenario("a5_taau", @tsl.load_display_taau_node, fn(env, done) {
@@ -238,30 +234,29 @@ fn register_temporal() -> Unit {
           c,
         )
       },
-      options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box) },
+      options={ ..no_options, mrt: Some(velocity_mrt), step: Some(move_box), },
     )
   })
-  scenario(
-    "a5_temporal_reproject",
-    @tsl.load_display_temporal_reproject_node,
-    fn(env, done) {
-      pipeline(
-        env,
-        done,
-        3,
-        fn(p, c, _, _) {
-          @tsl.temporal_reproject(
-            p.get_texture_node(),
-            p.get_texture_node(name="depth"),
-            p.get_texture_node(name="normal"),
-            p.get_texture_node(name="velocity"),
-            c,
-          )
-        },
-        options={ ..no_options, mrt: Some(all_mrt), step: Some(move_box) },
-      )
-    },
-  )
+  scenario("a5_temporal_reproject", @tsl.load_display_temporal_reproject_node, fn(
+    env,
+    done,
+  ) {
+    pipeline(
+      env,
+      done,
+      3,
+      fn(p, c, _, _) {
+        @tsl.temporal_reproject(
+          p.get_texture_node(),
+          p.get_texture_node(name="depth"),
+          p.get_texture_node(name="normal"),
+          p.get_texture_node(name="velocity"),
+          c,
+        )
+      },
+      options={ ..no_options, mrt: Some(all_mrt), step: Some(move_box), },
+    )
+  })
   scenario("a5_oit", @tsl.load_display_oit_pass_node, fn(env, done) {
     let r = renderer(env)
     r.init(on_done=fn(_) {

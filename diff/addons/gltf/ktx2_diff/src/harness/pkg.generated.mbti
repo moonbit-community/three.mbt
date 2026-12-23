@@ -1,0 +1,53 @@
+// Generated file, DON'T EDIT IT
+package "ktx2diff/real/harness"
+
+import {
+  "moonbit-community/three/addons/loaders",
+  "moonbit-community/three/addons/utils",
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn color_spaces_dump() -> @core.JsValue
+
+pub fn ktx2_basis_worker_source() -> String
+
+pub fn ktx2_detect_support_webgl(@core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn ktx2_dispose(@loaders.KTX2Loader) -> Unit
+
+pub fn ktx2_init(@loaders.KTX2Loader) -> @core.JsValue
+
+pub fn ktx2_load(@loaders.KTX2Loader, String, (@core.JsValue, @core.JsValue) -> Unit, (@core.JsValue) -> Unit) -> Unit
+
+pub fn ktx2_loader_state(@loaders.KTX2Loader) -> @core.JsValue
+
+pub fn ktx2_new_loader(@core.JsValue, String) -> @loaders.KTX2Loader
+
+pub fn ktx2_parse(@loaders.KTX2Loader, @core.JsValue, (@core.JsValue, @core.JsValue) -> Unit, (@core.JsValue) -> Unit) -> Unit
+
+pub fn ktx2_set_config(@loaders.KTX2Loader, @core.JsValue) -> Unit
+
+pub fn ktx2_set_worker_limit(@loaders.KTX2Loader, Int32) -> Bool
+
+pub fn ktx2_tables_json() -> @core.JsValue
+
+pub fn ktx_read(@core.TypedArray) -> @core.JsValue
+
+pub fn worker_pool_dispose(@utils.WorkerPool) -> Unit
+
+pub fn worker_pool_new(String, Int32) -> @utils.WorkerPool
+
+pub fn worker_pool_post(@utils.WorkerPool, @core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn worker_pool_set_limit(@utils.WorkerPool, Int32) -> Unit
+
+pub fn worker_pool_state(@utils.WorkerPool) -> @core.JsValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

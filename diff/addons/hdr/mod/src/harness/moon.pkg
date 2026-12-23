@@ -1,28 +1,14 @@
 import {
   "moonbit-community/three/core",
-  "moonbit-community/three/addons/libs" @libs,
+  "moonbit-community/three/addons/libs",
   "moonbit-community/three/addons/loaders" @aloaders,
-  "moonbit-community/three/loaders" @loaders,
+  "moonbit-community/three/loaders",
 }
 
 warnings = "-1-2-3"
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: {
-    "js": {
-      "exports": [
-        "unzlib",
-        "unzlib_opts",
-        "hdr_load",
-        "hdr_parse",
-        "rgbe_load",
-        "exr_load",
-        "exr_parse",
-        "cube_load",
-        "ultra_load",
-        "cube_load_errors",
-      ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

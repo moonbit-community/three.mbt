@@ -206,7 +206,7 @@ pub fn Binding::add_uniform_update_range(
   }
   range.start = uniform.offset
   range.count = uniform.item_size
-  group._added_indices.add(index)
+  group._added_indices.insert(index)
   self.update_ranges().push(range)
 }
 

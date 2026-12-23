@@ -66,7 +66,11 @@ fn matrices(name : String, camera : @core.Object3D) -> Unit {
 fn transforms(name : String, object : @core.Object3D) -> Unit {
   emit(name + " position", object.position.to_array())
   emit(name + " quaternion", object.quaternion.to_array())
-  emit(name + " rotation", [object.rotation.x, object.rotation.y, object.rotation.z])
+  emit(name + " rotation", [
+    object.rotation.x,
+    object.rotation.y,
+    object.rotation.z,
+  ])
   emit(name + " matrix", object.matrix.elements)
   emit(name + " matrixWorld", object.matrix_world.elements)
 }
@@ -74,7 +78,10 @@ fn transforms(name : String, object : @core.Object3D) -> Unit {
 ///|
 fn view(name : String, camera : @core.Object3D) -> Unit {
   transforms(name, camera)
-  emit(name + " matrixWorldInverse", camera.as_camera().matrix_world_inverse.elements)
+  emit(
+    name + " matrixWorldInverse",
+    camera.as_camera().matrix_world_inverse.elements,
+  )
 }
 
 ///|
@@ -97,7 +104,7 @@ fn camera_details(name : String, camera : @core.Object3D) -> Unit {
 }
 
 ///|
-fn set_random_transform(object : @core.Object3D, scale_mode : Int) -> Unit {
+fn set_random_transform(object : @core.Object3D, scale_mode : Int32) -> Unit {
   let x = range(-10, 10)
   let y = range(-10, 10)
   let z = range(-10, 10)
@@ -126,8 +133,14 @@ fn set_random_transform(object : @core.Object3D, scale_mode : Int) -> Unit {
 fn shadow_state(name : String, shadow : @core.LightShadow) -> Unit {
   emit(name + " matrix", shadow.matrix.elements)
   emit(name + " camera", shadow.camera.matrix_world.elements)
-  emit(name + " cameraInverse", shadow.camera.as_camera().matrix_world_inverse.elements)
-  emit(name + " cameraProjection", shadow.camera.as_camera().projection_matrix.elements)
+  emit(
+    name + " cameraInverse",
+    shadow.camera.as_camera().matrix_world_inverse.elements,
+  )
+  emit(
+    name + " cameraProjection",
+    shadow.camera.as_camera().projection_matrix.elements,
+  )
   emit(name + " frustum", planes_of(shadow.get_frustum()))
 }
 
@@ -157,13 +170,13 @@ fn shadow_of(light : @core.Object3D) -> @core.LightShadow {
 
 ///|
 struct MockRenderer {
-  coordinate_system : Int
+  coordinate_system : Int32
   rev : Bool
   auto_clear : Bool
   mut xr : Bool
   mut target : @core.RenderTarget?
-  mut face : Int
-  mut level : Int
+  mut face : Int32
+  mut level : Int32
   log : Array[Double]
 }
 
@@ -178,12 +191,16 @@ impl @core.CubeCameraRenderer for MockRenderer with fn get_render_target(self) {
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn get_active_cube_face(self) {
+impl @core.CubeCameraRenderer for MockRenderer with fn get_active_cube_face(
+  self,
+) {
   self.face
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn get_active_mipmap_level(self) {
+impl @core.CubeCameraRenderer for MockRenderer with fn get_active_mipmap_level(
+  self,
+) {
   self.level
 }
 
@@ -193,12 +210,17 @@ impl @core.CubeCameraRenderer for MockRenderer with fn xr_enabled(self) {
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn set_xr_enabled(self, value) {
+impl @core.CubeCameraRenderer for MockRenderer with fn set_xr_enabled(
+  self,
+  value,
+) {
   self.xr = value
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn reversed_depth_buffer(self) {
+impl @core.CubeCameraRenderer for MockRenderer with fn reversed_depth_buffer(
+  self,
+) {
   self.rev
 }
 
@@ -208,7 +230,12 @@ impl @core.CubeCameraRenderer for MockRenderer with fn auto_clear(self) {
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn set_render_target(self, target, face, level) {
+impl @core.CubeCameraRenderer for MockRenderer with fn set_render_target(
+  self,
+  target,
+  face,
+  level,
+) {
   self.log.push((1000 + face * 10 + level).to_double())
   self.target = target
   self.face = face
@@ -221,7 +248,11 @@ impl @core.CubeCameraRenderer for MockRenderer with fn clear_depth(self) {
 }
 
 ///|
-impl @core.CubeCameraRenderer for MockRenderer with fn render(self, _scene, camera) {
+impl @core.CubeCameraRenderer for MockRenderer with fn render(
+  self,
+  _scene,
+  camera,
+) {
   self.log.push(if self.xr { 3001.0 } else { 3000.0 })
   let data = camera.as_camera()
   for i in 0..<16 {
@@ -272,7 +303,12 @@ fn main {
           for vi, v in views {
             for offset in [0.0, 3.5] {
               let name = "persp \{pi} \{js_string(zoom)} \{coord} \{rev.to_string()} \{vi} \{js_string(offset)}"
-              let camera = @core.PerspectiveCamera::new(fov=p.0, aspect=p.1, near=p.2, far=p.3)
+              let camera = @core.PerspectiveCamera::new(
+                fov=p.0,
+                aspect=p.1,
+                near=p.2,
+                far=p.3,
+              )
               let data = camera.as_perspective_camera()
               data.zoom = zoom
               data.film_offset = offset
@@ -419,13 +455,20 @@ fn main {
       let name = "spotShadow \{i}"
       let distance = if i % 5 == 0 { 0.0 } else { range(1, 900) }
       let angle = range(0.1, 1.5)
-      let light = @core.SpotLight::new(distance~, angle~, penumbra=0.2, decay=2.0)
+      let light = @core.SpotLight::new(
+        distance~,
+        angle~,
+        penumbra=0.2,
+        decay=2.0,
+      )
       set_random_transform(light, scale_mode)
       set_random_transform(light.light_target(), 0)
       let shadow = shadow_of(light)
       shadow.camera.as_camera().coordinate_system = coord
       shadow.camera.as_camera()._reversed_depth = rev
-      guard shadow.kind is SpotLightShadow(spot) else { abort("no spot shadow") }
+      guard shadow.kind is SpotLightShadow(spot) else {
+        abort("no spot shadow")
+      }
       spot.focus = range(0.2, 1)
       spot.aspect = range(0.5, 2)
       ignore(shadow.map_size.set((256 + i).to_double(), (1024 - i).to_double()))
@@ -438,42 +481,45 @@ fn main {
       shadow.update_matrices(light)
       shadow_state(name + " again", shadow)
     }
-    {
-      let name = "viewportShadow \{i}"
-      let camera = @core.OrthographicCamera::new(
-        left=-3.0,
-        right=3.0,
-        top=2.0,
-        bottom=-2.0,
-        near=1.0,
-        far=50.0,
-      )
-      camera.as_camera().coordinate_system = coord
-      camera.as_camera()._reversed_depth = rev
-      camera.update_projection_matrix()
-      set_random_transform(camera, 0)
-      camera.update_matrix_world()
-      let shadow = @core.LightShadow::new(camera)
-      let x = range(1, 8)
-      let y = range(1, 8)
-      ignore(shadow._frame_extents.set(x, y))
-      let matrix = @math.Matrix4::new()
-      let frustum = @math.Frustum::new()
-      let x = range(0, 4)
-      let y = range(0, 4)
-      let z = range(1, 3)
-      let w = range(1, 3)
-      let viewport = @math.Vector4::new(x, y, z, w)
-      shadow._update_matrix(camera, matrix, frustum, viewport~)
-      emit(name + " matrix", matrix.elements)
-      emit(name + " frustum", planes_of(frustum))
-      emit(name + " viewport", shadow.get_viewport(0).to_array())
-    }
+    let name = "viewportShadow \{i}"
+    let camera = @core.OrthographicCamera::new(
+      left=-3.0,
+      right=3.0,
+      top=2.0,
+      bottom=-2.0,
+      near=1.0,
+      far=50.0,
+    )
+    camera.as_camera().coordinate_system = coord
+    camera.as_camera()._reversed_depth = rev
+    camera.update_projection_matrix()
+    set_random_transform(camera, 0)
+    camera.update_matrix_world()
+    let shadow = @core.LightShadow::new(camera)
+    let x = range(1, 8)
+    let y = range(1, 8)
+    ignore(shadow._frame_extents.set(x, y))
+    let matrix = @math.Matrix4::new()
+    let frustum = @math.Frustum::new()
+    let x = range(0, 4)
+    let y = range(0, 4)
+    let z = range(1, 3)
+    let w = range(1, 3)
+    let viewport = @math.Vector4::new(x, y, z, w)
+    shadow._update_matrix(camera, matrix, frustum, viewport~)
+    emit(name + " matrix", matrix.elements)
+    emit(name + " frustum", planes_of(frustum))
+    emit(name + " viewport", shadow.get_viewport(0).to_array())
   }
 
   // toJSON
   {
-    let camera = @core.PerspectiveCamera::new(fov=60.0, aspect=1.5, near=0.2, far=90.0)
+    let camera = @core.PerspectiveCamera::new(
+      fov=60.0,
+      aspect=1.5,
+      near=0.2,
+      far=90.0,
+    )
     json_of("json perspective", camera)
     camera.set_view_offset(10, 5, 1, 2, 3, 4)
     camera.name = "cam"
@@ -498,7 +544,10 @@ fn main {
     ortho.set_view_offset(10, 5, 1, 2, 3, 4)
     json_of("json ortho view", ortho)
     json_of("json camera", @core.Camera::new())
-    json_of("json array", @core.ArrayCamera::new(array=[@core.PerspectiveCamera::new()]))
+    json_of(
+      "json array",
+      @core.ArrayCamera::new(array=[@core.PerspectiveCamera::new()]),
+    )
     json_of(
       "json cube",
       @core.CubeCamera::new(
@@ -526,14 +575,26 @@ fn main {
     json_of("json directional", directional)
     json_of(
       "json hemisphere",
-      @core.HemisphereLight::new(sky_color=color, ground_color=ground, intensity=0.6),
+      @core.HemisphereLight::new(
+        sky_color=color,
+        ground_color=ground,
+        intensity=0.6,
+      ),
     )
     let probe = @core.LightProbe::new(intensity=0.5)
-    guard probe.as_light().kind is LightProbe(probe_data) else { abort("probe") }
+    guard probe.as_light().kind is LightProbe(probe_data) else {
+      abort("probe")
+    }
     ignore(probe_data.sh.coefficients[2].set(1, 2, 3))
     json_of("json probe", probe)
-    json_of("json point", @core.PointLight::new(color~, intensity=3.0, distance=10.0, decay=1.5))
-    json_of("json rect", @core.RectAreaLight::new(color~, intensity=3.0, width=4.0, height=5.0))
+    json_of(
+      "json point",
+      @core.PointLight::new(color~, intensity=3.0, distance=10.0, decay=1.5),
+    )
+    json_of(
+      "json rect",
+      @core.RectAreaLight::new(color~, intensity=3.0, width=4.0, height=5.0),
+    )
     let spot = @core.SpotLight::new(
       color~,
       intensity=3.0,
@@ -542,7 +603,9 @@ fn main {
       penumbra=0.25,
       decay=1.5,
     )
-    guard shadow_of(spot).kind is SpotLightShadow(spot_shadow) else { abort("spot") }
+    guard shadow_of(spot).kind is SpotLightShadow(spot_shadow) else {
+      abort("spot")
+    }
     spot_shadow.focus = 0.5
     spot_shadow.aspect = 2.0
     json_of("json spot", spot)
@@ -583,10 +646,16 @@ fn main {
     let scene = @core.Scene::new()
     json_of("json scene", scene)
     let data = scene.as_scene()
-    data.background = Some(@core.SceneBackground::Color(@math.Color::from_hex(0x336699)))
+    data.background = Some(
+      @core.SceneBackground::Color(@math.Color::from_hex(0x336699)),
+    )
     data.fog = Some(
       @core.SceneFog::Fog(
-        @core.Fog::new(color=@math.Color::from_hex(0xff0000), near=2.0, far=30.0),
+        @core.Fog::new(
+          color=@math.Color::from_hex(0xff0000),
+          near=2.0,
+          far=30.0,
+        ),
       ),
     )
     data.background_blurriness = 0.25
@@ -616,8 +685,8 @@ fn main {
     )
     emit_json("json scene spot map", mapped_scene.to_json())
     let copy = @core.Scene::new().copy(scene)
-    guard copy.as_scene() is
-      {
+    guard copy.as_scene()
+      is {
         background: Some(Texture(copy_background)),
         override_material: Some(copy_material),
         fog: Some(FogExp2(copy_fog)),
@@ -627,8 +696,16 @@ fn main {
     }
     emit("scene copy", [
       copy.children.length().to_double(),
-      if copy_background.uuid == background.uuid { 1.0 } else { 0.0 },
-      if copy_material.uuid == material.uuid { 1.0 } else { 0.0 },
+      if copy_background.uuid == background.uuid {
+        1.0
+      } else {
+        0.0
+      },
+      if copy_material.uuid == material.uuid {
+        1.0
+      } else {
+        0.0
+      },
       copy_fog.density,
     ])
   }
@@ -651,8 +728,14 @@ fn main {
     camera.update_matrix_world()
     for pass in 0..<2 {
       stereo.update(camera)
-      emit("stereo \{i} \{pass} l", stereo.camera_l.as_camera().projection_matrix.elements)
-      emit("stereo \{i} \{pass} r", stereo.camera_r.as_camera().projection_matrix.elements)
+      emit(
+        "stereo \{i} \{pass} l",
+        stereo.camera_l.as_camera().projection_matrix.elements,
+      )
+      emit(
+        "stereo \{i} \{pass} r",
+        stereo.camera_r.as_camera().projection_matrix.elements,
+      )
       emit("stereo \{i} \{pass} lm", stereo.camera_l.matrix.elements)
       emit("stereo \{i} \{pass} rm", stereo.camera_r.matrix.elements)
       data.focus = data.focus + pass.to_double()
@@ -666,7 +749,11 @@ fn main {
         for i in 0..<4 {
           let name = "cube \{coord} \{rev.to_string()} \{auto_clear.to_string()} \{i}"
           let target = @core.RenderTarget::new(width=8, height=8)
-          let cube = @core.CubeCamera::new(near=0.5, far=40.0, render_target=target)
+          let cube = @core.CubeCamera::new(
+            near=0.5,
+            far=40.0,
+            render_target=target,
+          )
           cube.as_cube_camera().active_mipmap_level = i
           set_random_transform(cube, i)
           let parent = @core.Object3D::new()
@@ -691,13 +778,25 @@ fn main {
           emit(name + " restored", [
             renderer.face.to_double(),
             renderer.level.to_double(),
-            if renderer.xr { 1.0 } else { 0.0 },
-            if renderer.target is None { 1.0 } else { 0.0 },
+            if renderer.xr {
+              1.0
+            } else {
+              0.0
+            },
+            if renderer.target is None {
+              1.0
+            } else {
+              0.0
+            },
           ])
           let texture = target.textures[0]
           emit(name + " texture", [
             texture.pmrem_version.to_double(),
-            if texture.mipmaps_auto_update { 1.0 } else { 0.0 },
+            if texture.mipmaps_auto_update {
+              1.0
+            } else {
+              0.0
+            },
           ])
           for c, camera in cube.children {
             emit(name + " up \{c}", camera.up.to_array())
@@ -728,32 +827,34 @@ fn main {
   }
 
   // copy keeps recursive as upstream does
-  {
-    let results : Array[Double] = []
-    let makers : Array[() -> @core.Object3D] = [
-      () => @core.Light::new(),
-      () => @core.AmbientLight::new(),
-      () => @core.DirectionalLight::new(),
-      () => @core.HemisphereLight::new(),
-      () => @core.LightProbe::new(),
-      () => @core.PointLight::new(),
-      () => @core.RectAreaLight::new(),
-      () => @core.SpotLight::new(),
-      () => @core.IESSpotLight::new(),
-      () => @core.ProjectorLight::new(),
-      () => @core.Camera::new(),
-      () => @core.PerspectiveCamera::new(),
-      () => @core.OrthographicCamera::new(),
-      () => @core.Scene::new(),
-    ]
-    for make in makers {
-      let source = make()
-      ignore(source.add(@core.Object3D::new()))
-      results.push(make().copy(source, recursive=false).children.length().to_double())
-      results.push(make().copy(source, recursive=true).children.length().to_double())
-      results.push(make().copy(source).children.length().to_double())
-      results.push(source.clone().children.length().to_double())
-    }
-    emit("recursive", results)
+  let results : Array[Double] = []
+  let makers : Array[() -> @core.Object3D] = [
+    () => @core.Light::new(),
+    () => @core.AmbientLight::new(),
+    () => @core.DirectionalLight::new(),
+    () => @core.HemisphereLight::new(),
+    () => @core.LightProbe::new(),
+    () => @core.PointLight::new(),
+    () => @core.RectAreaLight::new(),
+    () => @core.SpotLight::new(),
+    () => @core.IESSpotLight::new(),
+    () => @core.ProjectorLight::new(),
+    () => @core.Camera::new(),
+    () => @core.PerspectiveCamera::new(),
+    () => @core.OrthographicCamera::new(),
+    () => @core.Scene::new(),
+  ]
+  for make in makers {
+    let source = make()
+    ignore(source.add(@core.Object3D::new()))
+    results.push(
+      make().copy(source, recursive=false).children.length().to_double(),
+    )
+    results.push(
+      make().copy(source, recursive=true).children.length().to_double(),
+    )
+    results.push(make().copy(source).children.length().to_double())
+    results.push(source.clone().children.length().to_double())
   }
+  emit("recursive", results)
 }

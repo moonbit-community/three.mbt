@@ -1,0 +1,16 @@
+// Generated file, DON'T EDIT IT
+package "repro/hoist/main"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Node
+
+type Special
+
+// Type aliases
+
+// Traits
+trait Class

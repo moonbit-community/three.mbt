@@ -1,0 +1,17 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-a6-objects/main"
+
+import {
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn run_scenario(String, @core.JsValue, () -> Unit) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

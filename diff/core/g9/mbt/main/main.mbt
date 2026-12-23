@@ -10,14 +10,18 @@ fn j(v : &Show) -> Unit {
 
 ///|
 /// The driver's environment: `{ canvas, note( label, value ), mock }`.
-struct Env {
+priv struct Env {
   name : String
   canvas : @core.JsValue
   raw : @core.JsValue
 }
 
 ///|
-extern "js" fn env_note(env : @core.JsValue, label : String, value : @core.JsValue) -> Unit = "(e, l, v) => e.note( l, v )"
+extern "js" fn env_note(
+  env : @core.JsValue,
+  label : String,
+  value : @core.JsValue,
+) -> Unit = "(e, l, v) => e.note( l, v )"
 
 ///|
 fn Env::note(self : Env, label : String, value : @core.JsValue) -> Unit {
@@ -55,12 +59,14 @@ fn scenario(name : String, f : (Env, () -> Unit) -> Unit) -> Unit {
 }
 
 ///|
+#export_name("scenario_names")
 pub fn scenario_names() -> Array[String] {
   register()
   scenarios.keys().collect()
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(
   name : String,
   env : @core.JsValue,
@@ -68,7 +74,7 @@ pub fn run_scenario(
 ) -> Unit {
   register()
   align()
-  let env = { name, canvas: env.get("canvas"), raw: env }
+  let env = { name, canvas: env.get("canvas"), raw: env, }
   match scenarios.get(name) {
     Some(f) => f(env, done)
     None => abort("unknown scenario \{name}")
@@ -95,9 +101,4 @@ fn register() -> Unit {
   register_instancing_dispose()
   register_device_lost()
   register_no_adapter()
-}
-
-///|
-fn main {
-
 }

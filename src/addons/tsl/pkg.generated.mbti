@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three/addons/tsl"
 
 import {
@@ -299,9 +299,7 @@ pub fn voronoi3d() -> @nodes.Node
 // Errors
 
 // Types and methods
-pub struct AddonModule[T] {
-  // private fields
-}
+type AddonModule[T]
 pub fn[T] AddonModule::get(Self[T]) -> T
 pub fn[T] AddonModule::is_loaded(Self[T]) -> Bool
 pub fn[T] AddonModule::new(() -> T) -> Self[T]

@@ -3,10 +3,10 @@
 ///|
 /// The render lists by scene, camera and lighting; lists unused for more than ten
 /// frames are cleared.
-pub struct RenderLists {
-  priv mut lists : ChainMap[RenderList]
-  priv _active_lists : RefSet[RenderList]
-  priv mut _frame_id : Int32
+struct RenderLists {
+  mut lists : ChainMap[RenderList]
+  _active_lists : RefSet[RenderList]
+  mut _frame_id : Int32
 }
 
 ///|

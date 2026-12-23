@@ -27,8 +27,8 @@ fn data_utils_generate_tables() -> HalfFloatTables {
     let e = i - 127
     if e < -27 {
       // very small number (0, -0)
-      base_table[i] = 0x0000
-      base_table[i | 0x100] = 0x8000
+      base_table[i] = 0.0 // 0x0000
+      base_table[i | 0x100] = 32768.0 // 0x8000
       shift_table[i] = 24
       shift_table[i | 0x100] = 24
     } else if e < -14 {
@@ -45,14 +45,14 @@ fn data_utils_generate_tables() -> HalfFloatTables {
       shift_table[i | 0x100] = 13
     } else if e < 128 {
       // large number (Infinity, -Infinity)
-      base_table[i] = 0x7c00
-      base_table[i | 0x100] = 0xfc00
+      base_table[i] = 31744.0 // 0x7c00
+      base_table[i | 0x100] = 64512.0 // 0xfc00
       shift_table[i] = 24
       shift_table[i | 0x100] = 24
     } else {
       // stay (NaN, Infinity, -Infinity)
-      base_table[i] = 0x7c00
-      base_table[i | 0x100] = 0xfc00
+      base_table[i] = 31744.0 // 0x7c00
+      base_table[i | 0x100] = 64512.0 // 0xfc00
       shift_table[i] = 13
       shift_table[i | 0x100] = 13
     }
@@ -79,7 +79,7 @@ fn data_utils_generate_tables() -> HalfFloatTables {
   for i in 1..<31 {
     exponent_table[i] = (i << 23).to_double()
   }
-  exponent_table[31] = 0x47800000
+  exponent_table[31] = 1199570944.0 // 0x47800000
   exponent_table[32] = 2147483648.0 // 0x80000000
   for i in 33..<63 {
     exponent_table[i] = 2147483648.0 + ((i - 32) << 23).to_double()

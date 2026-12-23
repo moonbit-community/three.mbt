@@ -86,8 +86,8 @@ extern "js" fn ref_set_each(
 /// references, `bindGroups` of texture data, ...). `each` iterates live, as `for...of`
 /// does: values deleted during the loop are skipped, values added are visited.
 #warnings("-unused_type_variable")
-pub struct RefSet[T] {
-  priv set : RefSetHandle
+struct RefSet[T] {
+  set : RefSetHandle
 }
 
 ///|

@@ -3,7 +3,7 @@
 // upstream side imports them), aligns the id counters, runs the scenario and calls `done`.
 
 ///|
-struct Env {
+priv struct Env {
   name : String
   canvas : @core.JsValue
   raw : @core.JsValue
@@ -46,23 +46,25 @@ fn scenario(
   load : () -> Unit,
   run : (Env, () -> Unit) -> Unit,
 ) -> Unit {
-  scenarios[name] = { load, run }
+  scenarios[name] = { load, run, }
 }
 
 ///|
+#export_name("scenario_names")
 pub fn scenario_names() -> Array[String] {
   register()
   scenarios.keys().collect()
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(
   name : String,
   env : @core.JsValue,
   done : () -> Unit,
 ) -> Unit {
   register()
-  let env = { name, canvas: env.get("canvas"), raw: env }
+  let env = { name, canvas: env.get("canvas"), raw: env, }
   match scenarios.get(name) {
     Some(s) => {
       (s.load)()
@@ -88,11 +90,6 @@ fn register() -> Unit {
 }
 
 ///|
-fn main {
-
-}
-
-///|
 fn renderer(env : Env) -> @nodes.Renderer {
   @webgpu.WebGPURenderer::new(canvas=env.canvas, antialias=false)
 }
@@ -114,7 +111,10 @@ fn camera() -> @core.Object3D {
 fn lit_scene() -> @core.Object3D {
   let scene = @core.Scene::new()
   scene.add(
-    @core.AmbientLight::new(color=@math.Color::from_hex(0x404040), intensity=1.0),
+    @core.AmbientLight::new(
+      color=@math.Color::from_hex(0x404040),
+      intensity=1.0,
+    ),
   )
   |> ignore
   let dl = @core.DirectionalLight::new(
@@ -157,7 +157,7 @@ fn tick(r : @nodes.Renderer) -> Unit {
 /// a step after the last frame, and one right after `init`.
 priv struct PipelineOptions {
   mrt : (() -> @nodes.Node)?
-  step : ((Int, @core.Object3D, @core.Object3D) -> Unit)?
+  step : ((Int32, @core.Object3D, @core.Object3D) -> Unit)?
   after : ((@nodes.RenderPipeline) -> Unit)?
   before : ((@nodes.Renderer) -> Unit)?
 }
@@ -176,9 +176,9 @@ let no_options : PipelineOptions = {
 fn pipeline(
   env : Env,
   done : () -> Unit,
-  frames : Int,
+  frames : Int32,
   output : (@nodes.Node, @core.Object3D, @core.Object3D, @nodes.Renderer) -> @nodes.Node,
-  options? : PipelineOptions = no_options,
+  options~ : PipelineOptions = no_options,
 ) -> Unit {
   let r = renderer(env)
   r.init(on_done=fn(_) {
@@ -210,12 +210,12 @@ fn pipeline(
 }
 
 ///|
-fn child(scene : @core.Object3D, i : Int) -> @core.Object3D {
+fn child(scene : @core.Object3D, i : Int32) -> @core.Object3D {
   scene.children[i]
 }
 
 ///|
-fn move_box(i : Int, scene : @core.Object3D, _ : @core.Object3D) -> Unit {
+fn move_box(i : Int32, scene : @core.Object3D, _ : @core.Object3D) -> Unit {
   let b = child(scene, 2)
   b.rotation.set_y(b.rotation.y + 0.1)
   b.position.x = 0.05 * i.to_double()

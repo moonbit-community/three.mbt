@@ -5,12 +5,8 @@ import {
   "moonbit-community/three/addons/objects",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [ "scene_names", "render_scene" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

@@ -105,7 +105,7 @@ fn get_bool(j : Json, k : String) -> Bool {
 // --- Scene building ----------------------------------------------------------------
 
 ///|
-struct World {
+priv struct World {
   materials : Array[@core.Material]
   objects : Array[@core.Object3D]
   roots : Array[@core.Object3D]
@@ -859,6 +859,7 @@ fn run(spec : Json) -> Unit {
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(text : String) -> @core.JsValue {
   log_entries.val = js_array()
   names_at_build.clear()
@@ -869,6 +870,7 @@ pub fn run_scenario(text : String) -> @core.JsValue {
 
 ///|
 /// The log so far, after `run_scenario` aborted.
+#export_name("last_log")
 pub fn last_log() -> @core.JsValue {
   log_entries.val
 }

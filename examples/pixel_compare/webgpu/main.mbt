@@ -20,18 +20,19 @@ extern "js" fn js_pi() -> Double = "() => Math.PI"
 ///|
 /// The scenes; the `addon_*` ones use the display add-ons (examples/jsm/tsl/display).
 let names : Array[String] = [
-  "unlit_box", "lit_spheres", "data_texture", "instancing", "lines_points", "transparent",
-  "shadow_directional", "shadow_spot", "shadow_point", "pmrem_env", "cube_background",
-  "post_pass", "tone_mapping", "tsl_material", "compute_instances", "msaa_target",
-  "skinned_morph", "fog", "texture_formats", "sprites", "addon_fxaa", "addon_gaussian_blur",
-  "addon_sobel", "addon_rgb_shift", "addon_dof", "addon_gtao", "addon_ssr", "addon_pixelation",
-  "addon_ssaa",
-] +
+    "unlit_box", "lit_spheres", "data_texture", "instancing", "lines_points", "transparent",
+    "shadow_directional", "shadow_spot", "shadow_point", "pmrem_env", "cube_background",
+    "post_pass", "tone_mapping", "tsl_material", "compute_instances", "msaa_target",
+    "skinned_morph", "fog", "texture_formats", "sprites", "addon_fxaa", "addon_gaussian_blur",
+    "addon_sobel", "addon_rgb_shift", "addon_dof", "addon_gtao", "addon_ssr", "addon_pixelation",
+    "addon_ssaa",
+  ] +
   objects_scene_names +
   a5_scene_names
 
 ///|
 /// The scene names, in page order.
+#export_name("scene_names")
 pub fn scene_names() -> Array[String] {
   names
 }
@@ -67,7 +68,7 @@ fn mesh(
 /// What `render_scene` renders: the scene and camera, the render target's MSAA samples,
 /// a step after `init` (`before(renderer, target)`) and a render that replaces
 /// `renderer.render(scene, camera)`.
-struct View {
+priv struct View {
   scene : @three.Object3D
   camera : @three.Object3D
   samples : Int32
@@ -1044,11 +1045,12 @@ fn build_addon(name : String) -> View? {
 /// `done` with the pixels (a `Uint8Array`, bottom row first), or `null` for an unknown
 /// scene. The renderer is disposed afterwards. `force_webgl` selects the WebGL fallback
 /// backend, as upstream's `forceWebGL: true`.
+#export_name("render_scene")
 pub fn render_scene(
   name : String,
   canvas : @three.JsValue,
   done : (@three.JsValue) -> Unit,
-  force_webgl~ : Bool = false,
+  force_webgl : Bool,
 ) -> Unit {
   let built = if load_addons(name) { build_addon(name) } else { build(name) }
   match built {
@@ -1091,9 +1093,4 @@ pub fn render_scene(
       })
     }
   }
-}
-
-///|
-fn main {
-
 }

@@ -2183,8 +2183,8 @@ fn gltf_create_default_material(cache : GLTFRegistry) -> @core.Material {
     None => {
       let material = @core.MeshStandardMaterial::new()
       material.set_values(values={
-        "color": Number(0xFFFFFF),
-        "emissive": Number(0x000000),
+        "color": Number(16777215.0), // 0xFFFFFF
+        "emissive": Number(0.0), // 0x000000
         "metalness": Number(1),
         "roughness": Number(1),
         "transparent": Bool(false),

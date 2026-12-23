@@ -1,0 +1,17 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-json-uuid/main"
+
+// Values
+pub fn fresh(String) -> String
+
+pub fn nonfinite(String) -> String
+
+pub fn roundtrip(String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

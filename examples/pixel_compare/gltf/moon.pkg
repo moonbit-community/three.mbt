@@ -1,14 +1,10 @@
 import {
   "moonbit-community/three/webgpu" @three,
-  "moonbit-community/three/addons/loaders" @gltf,
+  "moonbit-community/three/addons/loaders" @addon_loaders,
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [ "scene_names", "render_scene" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

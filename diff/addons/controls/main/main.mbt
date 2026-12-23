@@ -8,13 +8,10 @@ extern "js" fn js_arr() -> @core.JsValue = "() => []"
 extern "js" fn js_push(a : @core.JsValue, v : @core.JsValue) -> Unit = "(a, v) => { a.push(v); }"
 
 ///|
-extern "js" fn js_len(a : @core.JsValue) -> Int = "(a) => a.length"
+extern "js" fn js_len(a : @core.JsValue) -> Int32 = "(a) => a.length"
 
 ///|
-extern "js" fn js_at(a : @core.JsValue, i : Int) -> @core.JsValue = "(a, i) => a[i]"
-
-///|
-extern "js" fn js_is_undef(a : @core.JsValue) -> Bool = "(a) => a === undefined"
+extern "js" fn js_at(a : @core.JsValue, i : Int32) -> @core.JsValue = "(a, i) => a[i]"
 
 ///|
 extern "js" fn js_is_nullish(a : @core.JsValue) -> Bool = "(a) => a === undefined || a === null"
@@ -89,14 +86,6 @@ fn opt_str(v : String?) -> @core.JsValue {
 }
 
 ///|
-fn opt_int(v : Int?) -> @core.JsValue {
-  match v {
-    Some(v) => num(v.to_double())
-    None => js_null()
-  }
-}
-
-///|
 /// `_pointerPositions` as "id:[x,y];..." sorted by id, as adapter_up.mjs prints it.
 fn positions(m : Map[Double, @math.Vector2]) -> @core.JsValue {
   let keys = m.keys().collect()
@@ -112,17 +101,17 @@ fn positions(m : Map[Double, @math.Vector2]) -> @core.JsValue {
 extern "js" fn fmt_num(v : Double) -> String = "(v) => Object.is(v, -0) ? '-0' : String(v)"
 
 ///|
-fn arg(args : @core.JsValue, i : Int) -> @core.JsValue {
+fn arg(args : @core.JsValue, i : Int32) -> @core.JsValue {
   js_at(args, i)
 }
 
 ///|
-fn arg_num(args : @core.JsValue, i : Int) -> Double {
+fn arg_num(args : @core.JsValue, i : Int32) -> Double {
   js_at(args, i).cast()
 }
 
 ///|
-fn arg_opt_num(args : @core.JsValue, i : Int) -> Double? {
+fn arg_opt_num(args : @core.JsValue, i : Int32) -> Double? {
   let v = js_at(args, i)
   if js_is_nullish(v) {
     None
@@ -156,7 +145,7 @@ fn vopt_num(v : @core.JsValue) -> Double? {
 }
 
 ///|
-fn vopt_int(v : @core.JsValue) -> Int? {
+fn vopt_int(v : @core.JsValue) -> Int32? {
   if js_is_nullish(v) {
     None
   } else {
@@ -172,6 +161,7 @@ fn set_v3(target : @math.Vector3, v : @core.JsValue) -> Unit {
 // objects
 
 ///|
+#export_name("perspective")
 pub fn perspective(
   fov : Double,
   aspect : Double,
@@ -182,6 +172,7 @@ pub fn perspective(
 }
 
 ///|
+#export_name("ortho")
 pub fn ortho(
   left : Double,
   right : Double,
@@ -201,6 +192,7 @@ fn obj(v : @core.JsValue) -> @core.Object3D {
 }
 
 ///|
+#export_name("set_vec")
 pub fn set_vec(
   o : @core.JsValue,
   which : String,
@@ -219,26 +211,31 @@ pub fn set_vec(
 }
 
 ///|
+#export_name("look_at")
 pub fn look_at(o : @core.JsValue, x : Double, y : Double, z : Double) -> Unit {
   obj(o).look_at_xyz(x, y, z)
 }
 
 ///|
+#export_name("update_matrix_world")
 pub fn update_matrix_world(o : @core.JsValue) -> Unit {
   obj(o).update_matrix_world()
 }
 
 ///|
+#export_name("add_child")
 pub fn add_child(parent : @core.JsValue, child : @core.JsValue) -> Unit {
   ignore(obj(parent).add(obj(child)))
 }
 
 ///|
+#export_name("set_name")
 pub fn set_name(o : @core.JsValue, name : String) -> Unit {
   obj(o).name = name
 }
 
 ///|
+#export_name("obj_name")
 pub fn obj_name(o : @core.JsValue) -> String {
   obj(o).name
 }
@@ -250,6 +247,7 @@ extern "js" fn js_obj() -> @core.JsValue = "() => ({})"
 extern "js" fn js_set(o : @core.JsValue, k : String, v : @core.JsValue) -> Unit = "(o, k, v) => { o[k] = v; }"
 
 ///|
+#export_name("obj_state")
 pub fn obj_state(o : @core.JsValue) -> @core.JsValue {
   let o = obj(o)
   let out = js_obj()
@@ -298,6 +296,7 @@ fn listener(cb : (String, @core.JsValue) -> Unit) -> (@core.Event) -> Unit {
 // controls
 
 ///|
+#export_name("create")
 pub fn create(
   kind : String,
   camera : @core.JsValue,
@@ -313,15 +312,21 @@ pub fn create(
     "map" => @core.JsValue::of(@controls.MapControls::new(camera, dom_element?))
     "fly" => @core.JsValue::of(@controls.FlyControls::new(camera, dom_element?))
     "firstperson" =>
-      @core.JsValue::of(@controls.FirstPersonControls::new(camera, dom_element?))
+      @core.JsValue::of(
+        @controls.FirstPersonControls::new(camera, dom_element?),
+      )
     "pointerlock" =>
-      @core.JsValue::of(@controls.PointerLockControls::new(camera, dom_element?))
+      @core.JsValue::of(
+        @controls.PointerLockControls::new(camera, dom_element?),
+      )
     "trackball" =>
       @core.JsValue::of(@controls.TrackballControls::new(camera, dom_element?))
     "drag" => {
       let list = extra.get("objects")
       let objects = Array::makei(js_len(list), fn(i) { obj(js_at(list, i)) })
-      @core.JsValue::of(@controls.DragControls::new(objects, camera, dom_element?))
+      @core.JsValue::of(
+        @controls.DragControls::new(objects, camera, dom_element?),
+      )
     }
     "transform" =>
       @core.JsValue::of(@controls.TransformControls::new(camera, dom_element?))
@@ -340,6 +345,7 @@ pub fn create(
 }
 
 ///|
+#export_name("listen")
 pub fn listen(
   ctrl : @core.JsValue,
   kind : String,
@@ -351,18 +357,47 @@ pub fn listen(
       let c : @controls.OrbitControls = ctrl.cast()
       c.add_event_listener(type_, listener(cb))
     }
-    "fly" => (ctrl.cast() : @controls.FlyControls).add_event_listener(type_, listener(cb))
-    "firstperson" => (ctrl.cast() : @controls.FirstPersonControls).add_event_listener(type_, listener(cb))
-    "pointerlock" => (ctrl.cast() : @controls.PointerLockControls).add_event_listener(type_, listener(cb))
-    "trackball" => (ctrl.cast() : @controls.TrackballControls).add_event_listener(type_, listener(cb))
-    "drag" => (ctrl.cast() : @controls.DragControls).add_event_listener(type_, listener(cb))
-    "transform" => (ctrl.cast() : @controls.TransformControls).add_event_listener(type_, listener(cb))
-    "arcball" => (ctrl.cast() : @controls.ArcballControls).add_event_listener(type_, listener(cb))
+    "fly" =>
+      (ctrl.cast() : @controls.FlyControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "firstperson" =>
+      (ctrl.cast() : @controls.FirstPersonControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "pointerlock" =>
+      (ctrl.cast() : @controls.PointerLockControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "trackball" =>
+      (ctrl.cast() : @controls.TrackballControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "drag" =>
+      (ctrl.cast() : @controls.DragControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "transform" =>
+      (ctrl.cast() : @controls.TransformControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
+    "arcball" =>
+      (ctrl.cast() : @controls.ArcballControls).add_event_listener(
+        type_,
+        listener(cb),
+      )
     _ => abort("listen \{kind}")
   }
 }
 
 ///|
+#export_name("set")
 pub fn set(
   ctrl : @core.JsValue,
   kind : String,
@@ -383,26 +418,28 @@ pub fn set(
 }
 
 ///|
+#export_name("call")
 pub fn call(
   ctrl : @core.JsValue,
   kind : String,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
   match kind {
-    "orbit" | "map" => orbit_call(ctrl.cast(), method, args)
-    "fly" => fly_call(ctrl.cast(), method, args)
-    "firstperson" => fp_call(ctrl.cast(), method, args)
-    "pointerlock" => pl_call(ctrl.cast(), method, args)
-    "trackball" => tb_call(ctrl.cast(), method, args)
-    "drag" => drag_call(ctrl.cast(), method, args)
-    "transform" => tc_call(ctrl.cast(), method, args)
-    "arcball" => ab_call(ctrl.cast(), method, args)
+    "orbit" | "map" => orbit_call(ctrl.cast(), method_name, args)
+    "fly" => fly_call(ctrl.cast(), method_name, args)
+    "firstperson" => fp_call(ctrl.cast(), method_name, args)
+    "pointerlock" => pl_call(ctrl.cast(), method_name, args)
+    "trackball" => tb_call(ctrl.cast(), method_name, args)
+    "drag" => drag_call(ctrl.cast(), method_name, args)
+    "transform" => tc_call(ctrl.cast(), method_name, args)
+    "arcball" => ab_call(ctrl.cast(), method_name, args)
     _ => abort("call \{kind}")
   }
 }
 
 ///|
+#export_name("get")
 pub fn get(ctrl : @core.JsValue, kind : String, path : String) -> @core.JsValue {
   match kind {
     "orbit" | "map" => orbit_get(ctrl.cast(), path)
@@ -508,10 +545,10 @@ fn orbit_set(
 ///|
 fn orbit_call(
   c : @controls.OrbitControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "update" =>
       bool(
         if js_len(args) == 0 {
@@ -571,7 +608,7 @@ fn orbit_call(
     "getDistance" => num(c.get_distance())
     "getPolarAngle" => num(c.get_polar_angle())
     "getAzimuthalAngle" => num(c.get_azimuthal_angle())
-    _ => abort("orbit_call \{method}")
+    _ => abort("orbit_call \{method_name}")
   }
 }
 
@@ -626,21 +663,15 @@ fn orbit_get(c : @controls.OrbitControls, path : String) -> @core.JsValue {
         opt_d(c.base.mouse_buttons.middle),
         opt_d(c.base.mouse_buttons.right),
       ])
-    "touches" =>
-      nums([opt_d(c.base.touches.one), opt_d(c.base.touches.two)])
+    "touches" => nums([opt_d(c.base.touches.one), opt_d(c.base.touches.two)])
     _ => abort("orbit_get \{path}")
   }
 }
 
 ///|
-fn opt_d(v : Int?) -> Double {
+fn opt_d(v : Int32?) -> Double {
   match v {
     Some(v) => v.to_double()
     None => -99.0
   }
-}
-
-///|
-fn main {
-
 }

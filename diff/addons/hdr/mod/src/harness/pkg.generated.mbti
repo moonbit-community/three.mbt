@@ -1,0 +1,35 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-hdr/harness"
+
+import {
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn cube_load(String, FixedArray[String], Int32, (@core.JsValue) -> Unit) -> Unit
+
+pub fn cube_load_errors(String, FixedArray[String], (@core.JsValue) -> Unit) -> Unit
+
+pub fn exr_load(String, Int32, Int32, Int32, (@core.JsValue) -> Unit) -> Unit
+
+pub fn exr_parse(@core.JsValue, Int32, Int32, Int32) -> @core.JsValue
+
+pub fn hdr_load(String, Int32, Bool, (@core.JsValue) -> Unit) -> Unit
+
+pub fn hdr_parse(@core.JsValue, Int32) -> @core.JsValue
+
+pub fn rgbe_load(String, Int32, (@core.JsValue) -> Unit) -> Unit
+
+pub fn ultra_load(String, Int32, (@core.JsValue) -> Unit) -> Unit
+
+pub fn unzlib(@core.TypedArray) -> @core.TypedArray
+
+pub fn unzlib_opts(@core.TypedArray, @core.JsValue, @core.JsValue) -> @core.TypedArray
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

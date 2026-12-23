@@ -5,8 +5,8 @@ import {
   "moonbit-community/three/geometries",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: {
-    "js": { "exports": [ "run" ], "format": "esm" },
-  },
+  link: { "js": { "format": "esm" } },
 )

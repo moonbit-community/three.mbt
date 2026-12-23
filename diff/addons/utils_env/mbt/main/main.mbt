@@ -62,6 +62,7 @@ fn describe_texture(t : @core.Texture) -> Array[@core.JsValue] {
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(
   name : String,
   env : @core.JsValue,
@@ -80,13 +81,22 @@ pub fn run_scenario(
       r.init(on_done=fn(_) {
         let pmrem = @nodes.PMREMGenerator::new(r)
         let room = @environments.RoomEnvironment::new()
-        let target = pmrem.from_scene(room, sigma=0.04, near=0.1, far=100.0, size=32)
-        note("target", @core.JsValue::from_array([
-          js(target.width.to_double()),
-          js(target.height.to_double()),
-          js(target.texture().mapping.to_double()),
-          js(target.texture().type_.to_double()),
-        ]))
+        let target = pmrem.from_scene(
+          room,
+          sigma=0.04,
+          near=0.1,
+          far=100.0,
+          size=32,
+        )
+        note(
+          "target",
+          @core.JsValue::from_array([
+            js(target.width.to_double()),
+            js(target.height.to_double()),
+            js(target.texture().mapping.to_double()),
+            js(target.texture().type_.to_double()),
+          ]),
+        )
         let scene = @core.Scene::new()
         scene.as_scene().environment = Some(target.texture())
         let m = @nodes.MeshStandardNodeMaterial::new()
@@ -103,7 +113,12 @@ pub fn run_scenario(
           ),
         )
         |> ignore
-        let cam = @core.PerspectiveCamera::new(fov=50.0, aspect=1.0, near=0.1, far=10.0)
+        let cam = @core.PerspectiveCamera::new(
+          fov=50.0,
+          aspect=1.0,
+          near=0.1,
+          far=10.0,
+        )
         cam.position.set(0.0, 0.0, 3.0) |> ignore
         r.render(scene, cam)
         room.dispose()
@@ -129,7 +144,10 @@ pub fn run_scenario(
           far=100.0,
           size=16,
         )
-        note("targets", @core.JsValue::from_array([t1.width.to_double(), t2.width.to_double()]))
+        note(
+          "targets",
+          @core.JsValue::from_array([t1.width.to_double(), t2.width.to_double()]),
+        )
         done()
       })
     }
@@ -173,9 +191,4 @@ pub fn run_scenario(
     }
     _ => abort("unknown scenario \{name}")
   }
-}
-
-///|
-fn main {
-
 }
