@@ -37,9 +37,9 @@ extern "js" fn chain_map_delete(
 /// length. Keys are `JsValue::of(object)`; values must not have `undefined` as their
 /// JS form (no `Option` or `Unit`).
 #warnings("-unused_type_variable")
-pub struct ChainMap[V] {
+struct ChainMap[V] {
   /// `weakMaps[ keys.length ]`.
-  priv weak_maps : Map[Int32, ChainMapWeakMap]
+  weak_maps : Map[Int32, ChainMapWeakMap]
 }
 
 ///|

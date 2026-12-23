@@ -82,7 +82,9 @@ fn nf_lights() -> @core.Object3D {
   dc.left = m
   dc.zoom = n
   ignore(s.add(d))
-  guard d.as_light().kind is DirectionalLight(dl)
+  guard d.as_light().kind is DirectionalLight(dl) else {
+    abort("expected DirectionalLight")
+  }
   ignore(s.add(dl.target))
   let p = @core.PointLight::new(
     color=@math.Color::from_hex(0xff0000),
@@ -102,7 +104,9 @@ fn nf_lights() -> @core.Object3D {
     penumbra=i,
     decay=m,
   )
-  guard shadow_of(sp).kind is SpotLightShadow(sps)
+  guard shadow_of(sp).kind is SpotLightShadow(sps) else {
+    abort("expected SpotLightShadow")
+  }
   sps.focus = n
   ignore(s.add(sp))
   ignore(
@@ -126,11 +130,16 @@ fn nf_lights() -> @core.Object3D {
   )
   ignore(
     s.add(
-      @core.AmbientLight::new(color=@math.Color::from_hex(0xffffff), intensity=i),
+      @core.AmbientLight::new(
+        color=@math.Color::from_hex(0xffffff),
+        intensity=i,
+      ),
     ),
   )
   let lp = @core.LightProbe::new(intensity=n)
-  guard lp.as_light().kind is LightProbe(probe)
+  guard lp.as_light().kind is LightProbe(probe) else {
+    abort("expected LightProbe")
+  }
   ignore(probe.sh.coefficients[0].set(i, n, m))
   ignore(s.add(lp))
   s
@@ -141,7 +150,9 @@ fn nf_scene() -> @core.Object3D {
   let (i, n, m) = (inf(), nan(), -inf())
   let s = @core.Scene::new()
   let sc = s.as_scene()
-  sc.fog = Some(Fog(@core.Fog::new(color=@math.Color::from_hex(0x123456), near=m, far=i)))
+  sc.fog = Some(
+    Fog(@core.Fog::new(color=@math.Color::from_hex(0x123456), near=m, far=i)),
+  )
   sc.background_blurriness = i
   sc.background_intensity = n
   sc.environment_intensity = m
@@ -183,7 +194,9 @@ fn nf_materials() -> @core.Object3D {
   phys.thickness = Some(i)
   phys.sheen_roughness = Some(n)
   ignore(phys.env_map_rotation.unwrap().set(i, n, 0.0))
-  phys.clipping_planes = Some([@math.Plane::new(normal=@math.Vector3::new(n, 0.0, 1.0), constant=i)])
+  phys.clipping_planes = Some([
+    @math.Plane::new(normal=@math.Vector3::new(n, 0.0, 1.0), constant=i),
+  ])
   let sprite = @core.SpriteMaterial::new()
   sprite.rotation = Some(i)
   let points = @core.PointsMaterial::new()
@@ -201,7 +214,9 @@ fn nf_materials() -> @core.Object3D {
       (
         "p",
         @core.Uniform::new(
-          Plane(@math.Plane::new(normal=@math.Vector3::new(0.0, n, 0.0), constant=m)),
+          Plane(
+            @math.Plane::new(normal=@math.Vector3::new(0.0, n, 0.0), constant=m),
+          ),
         ),
       ),
       ("arr", @core.Uniform::new(Numbers([1.0, i, n]))),
@@ -482,8 +497,13 @@ fn nf_shapes() -> @core.Object3D {
   let s = @core.Scene::new()
   let mat : @core.MaterialSlot = Single(@core.MeshBasicMaterial::new())
   let a = sane_shape()
-  let shape_geometry = @geometries.ShapeGeometry::new(shapes=a, curve_segments=4)
-  guard a.curve.kind is Shape(path_data, current, _)
+  let shape_geometry = @geometries.ShapeGeometry::new(
+    shapes=a,
+    curve_segments=4,
+  )
+  guard a.curve.kind is Shape(path_data, current, _) else {
+    abort("expected Shape")
+  }
   path_data.curves.push(
     @extras.EllipseCurve::new(
       a_x=n,
@@ -519,7 +539,7 @@ fn nf_shapes() -> @core.Object3D {
   )
   ignore(current.current_point.set(n, i))
   let hole = @extras.Path::new()
-  guard hole.curve.kind is Path(hole_data, _)
+  guard hole.curve.kind is Path(hole_data, _) else { abort("expected Path") }
   hole_data.curves.push(
     @extras.LineCurve::new(
       v1=@math.Vector2::new(n, 0),
@@ -560,7 +580,7 @@ fn nf_shapes() -> @core.Object3D {
       ),
     ),
   )
-  guard path3.kind is CubicBezier(cb)
+  guard path3.kind is CubicBezier(cb) else { abort("expected CubicBezier") }
   cb.v0.x = n
   cb.v1.y = i
   cb.v2.z = m
@@ -583,7 +603,9 @@ fn nf_shapes() -> @core.Object3D {
       ),
     ),
   )
-  guard path4.kind is QuadraticBezier(qb)
+  guard path4.kind is QuadraticBezier(qb) else {
+    abort("expected QuadraticBezier")
+  }
   qb.v0.x = n
   qb.v1.y = i
   qb.v2.z = m
@@ -618,7 +640,7 @@ fn nf_catmull() -> @core.Object3D {
       ),
     ),
   )
-  guard path.kind is CatmullRom(cr)
+  guard path.kind is CatmullRom(cr) else { abort("expected CatmullRom") }
   ignore(cr.points[0].set(i, 0, 0))
   cr.points[1].y = n
   cr.tension = n
@@ -627,6 +649,7 @@ fn nf_catmull() -> @core.Object3D {
 
 ///|
 /// `JSON.stringify( builder().toJSON() )` after `updateMatrixWorld( true )`.
+#export_name("nonfinite")
 pub fn nonfinite(name : String) -> String {
   let object = match name {
     "nf_object" => nf_object()
@@ -654,6 +677,7 @@ pub fn nonfinite(name : String) -> String {
 
 ///|
 /// `JSON.stringify( new ObjectLoader().parse( JSON.parse( text ) ).toJSON() )`.
+#export_name("roundtrip")
 pub fn roundtrip(text : String) -> String {
   let json = @json.parse(text) catch { e => abort("bad JSON: \{e}") }
   @loaders.ObjectLoader::new().parse(json).to_json().stringify()

@@ -6,8 +6,8 @@ import {
   "moonbitlang/core/json",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: {
-    "js": { "exports": [ "snapshot_case", "from_json_case" ], "format": "esm" },
-  },
+  link: { "js": { "format": "esm" } },
 )

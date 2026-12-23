@@ -1,0 +1,20 @@
+// Generated file, DON'T EDIT IT
+package "gltfdiff/h/harness"
+
+import {
+  "moonbit-community/three/addons/loaders",
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn dump_result(@loaders.GLTFResult) -> @core.JsValue
+
+pub fn load_model(String, @core.JsValue) -> @core.JsValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

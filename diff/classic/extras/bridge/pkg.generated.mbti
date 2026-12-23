@@ -1,0 +1,57 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-extras/bridge"
+
+import {
+  "moonbit-community/three/core",
+  "moonbit-community/three/extras",
+  "moonbit-community/three/math",
+}
+
+// Values
+pub fn apply2(@extras.Curve[@math.Vector2], @core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn apply3(@extras.Curve[@math.Vector3], @core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn build2(@core.JsValue) -> @extras.Curve[@math.Vector2]
+
+pub fn build3(@core.JsValue) -> @extras.Curve[@math.Vector3]
+
+pub fn byte_length(Int32, Int32, Int32, Int32) -> Double
+
+pub fn earcut(FixedArray[Double], FixedArray[Int32], Int32) -> @core.JsValue
+
+pub fn earcut_dev(FixedArray[Double], FixedArray[Int32], Int32, FixedArray[Int32]) -> Double
+
+pub fn earcut_flat(@core.JsValue) -> @core.JsValue
+
+pub fn fit(Int32, Int32, Double, Double, Double) -> FixedArray[Double]
+
+pub fn half_from(Double) -> Double
+
+pub fn half_to(Double) -> Double
+
+pub fn interp(FixedArray[Double]) -> FixedArray[Double]
+
+pub fn panic_probe() -> Unit
+
+pub fn shape_area(@core.JsValue) -> Double
+
+pub fn shape_cw(@core.JsValue) -> Bool
+
+pub fn shape_tri(@core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn srgb(@core.JsValue) -> @core.JsValue
+
+pub fn text_roundtrip2(@extras.Curve[@math.Vector2], String, @core.JsValue) -> @core.JsValue
+
+pub fn text_roundtrip3(@extras.Curve[@math.Vector3], String, @core.JsValue) -> @core.JsValue
+
+pub fn to_shapes(@core.JsValue) -> @core.JsValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

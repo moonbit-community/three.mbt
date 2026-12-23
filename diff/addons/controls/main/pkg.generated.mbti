@@ -1,0 +1,49 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-controls-diff/main"
+
+import {
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn add_child(@core.JsValue, @core.JsValue) -> Unit
+
+pub fn box_mesh(Double, Double, Double) -> @core.JsValue
+
+pub fn call(@core.JsValue, String, String, @core.JsValue) -> @core.JsValue
+
+pub fn create(String, @core.JsValue, @core.JsValue, @core.JsValue) -> @core.JsValue
+
+pub fn get(@core.JsValue, String, String) -> @core.JsValue
+
+pub fn group() -> @core.JsValue
+
+pub fn listen(@core.JsValue, String, String, (String, @core.JsValue) -> Unit) -> Unit
+
+pub fn look_at(@core.JsValue, Double, Double, Double) -> Unit
+
+pub fn obj_name(@core.JsValue) -> String
+
+pub fn obj_state(@core.JsValue) -> @core.JsValue
+
+pub fn ortho(Double, Double, Double, Double, Double, Double) -> @core.JsValue
+
+pub fn perspective(Double, Double, Double, Double) -> @core.JsValue
+
+pub fn scene() -> @core.JsValue
+
+pub fn set(@core.JsValue, String, String, @core.JsValue) -> Unit
+
+pub fn set_name(@core.JsValue, String) -> Unit
+
+pub fn set_vec(@core.JsValue, String, Double, Double, Double) -> Unit
+
+pub fn update_matrix_world(@core.JsValue) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

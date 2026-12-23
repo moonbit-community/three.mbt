@@ -570,8 +570,8 @@ priv struct GltfAssociationEntry {
 ///|
 /// `parser.associations`: a `Map` from three.js objects to `GLTFReference`s, keyed by
 /// identity and kept in insertion order.
-pub struct GLTFAssociations {
-  priv map : GltfJsMap
+struct GLTFAssociations {
+  map : GltfJsMap
 }
 
 ///|

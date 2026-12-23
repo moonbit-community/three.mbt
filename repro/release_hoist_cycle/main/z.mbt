@@ -1,13 +1,14 @@
 ///|
+#warnings("-unused_value")
 trait Class {
-  check(Self, Node) -> Bool
+  fn check(Self, Node) -> Bool
 }
 
 ///|
 struct Special {}
 
 ///|
-impl Class for Special with check(_, n) {
+impl Class for Special with fn check(_, n) {
   physical_equal(n, special)
 }
 
@@ -19,7 +20,7 @@ struct Node {
 
 ///|
 fn alloc(kind? : String) -> Node {
-  { kind, class_: Special::{  } }
+  { kind, class_: Special::{ }, }
 }
 
 ///|

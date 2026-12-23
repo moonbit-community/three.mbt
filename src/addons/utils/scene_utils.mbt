@@ -289,7 +289,7 @@ fn scene_utils_generator(
   let stack : Array[SceneUtilsFrame] = [
     { object, phase: 0, children: [], i: 0, l: 0, },
   ]
-  Iter::new(fn() {
+  Iter(fn() {
     while stack.last() is Some(frame) {
       match frame.phase {
         0 => {
@@ -326,7 +326,7 @@ pub fn traverse_ancestors_generator(
   object : @core.Object3D,
 ) -> Iter[@core.Object3D] {
   let mut current : @core.Object3D? = Some(object)
-  Iter::new(fn() {
+  Iter(fn() {
     match current {
       Some(object) =>
         match object.parent {

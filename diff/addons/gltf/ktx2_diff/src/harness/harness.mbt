@@ -16,12 +16,12 @@ fn arr(items : Array[JsValue]) -> JsValue {
 }
 
 ///|
-fn int_arr(items : Array[Int]) -> JsValue {
+fn int_arr(items : Array[Int32]) -> JsValue {
   arr(items.map(x => JsValue::of(x)))
 }
 
 ///|
-fn opt_int(v : Int?) -> JsValue {
+fn opt_int(v : Int32?) -> JsValue {
   match v {
     Some(x) => JsValue::of(x)
     None => JsValue::undefined()
@@ -145,6 +145,7 @@ fn config_of(config : JsValue) -> @addon_loaders.KTX2WorkerConfig? {
 }
 
 ///|
+#export_name("ktx2_new_loader")
 pub fn ktx2_new_loader(
   config : JsValue,
   transcoder_path : String,
@@ -158,6 +159,7 @@ pub fn ktx2_new_loader(
 }
 
 ///|
+#export_name("ktx2_set_config")
 pub fn ktx2_set_config(
   loader : @addon_loaders.KTX2Loader,
   config : JsValue,
@@ -173,6 +175,7 @@ fn texture_callback(
 }
 
 ///|
+#export_name("ktx2_load")
 pub fn ktx2_load(
   loader : @addon_loaders.KTX2Loader,
   url : String,
@@ -183,6 +186,7 @@ pub fn ktx2_load(
 }
 
 ///|
+#export_name("ktx2_parse")
 pub fn ktx2_parse(
   loader : @addon_loaders.KTX2Loader,
   buffer : JsValue,
@@ -193,21 +197,28 @@ pub fn ktx2_parse(
 }
 
 ///|
-pub fn ktx2_set_worker_limit(loader : @addon_loaders.KTX2Loader, n : Int) -> Bool {
+#export_name("ktx2_set_worker_limit")
+pub fn ktx2_set_worker_limit(
+  loader : @addon_loaders.KTX2Loader,
+  n : Int32,
+) -> Bool {
   physical_equal(loader.set_worker_limit(n), loader)
 }
 
 ///|
+#export_name("ktx2_init")
 pub fn ktx2_init(loader : @addon_loaders.KTX2Loader) -> JsValue {
   loader.init().to_js()
 }
 
 ///|
+#export_name("ktx2_dispose")
 pub fn ktx2_dispose(loader : @addon_loaders.KTX2Loader) -> Unit {
   ignore(loader.dispose())
 }
 
 ///|
+#export_name("ktx2_loader_state")
 pub fn ktx2_loader_state(loader : @addon_loaders.KTX2Loader) -> JsValue {
   obj([
     ("transcoderPath", JsValue::of(loader.transcoder_path)),
@@ -226,14 +237,18 @@ pub fn ktx2_loader_state(loader : @addon_loaders.KTX2Loader) -> JsValue {
 }
 
 ///|
+#export_name("ktx_read")
 pub fn ktx_read(bytes : @core.TypedArray) -> JsValue {
   let c = @libs.read(bytes)
   let key_value = JsValue::object()
   for k, v in c.key_value {
-    key_value.set(k, match v {
-      Bytes(b) => JsValue::of(b)
-      Text(s) => JsValue::of(s)
-    })
+    key_value.set(
+      k,
+      match v {
+        Bytes(b) => JsValue::of(b)
+        Text(s) => JsValue::of(s)
+      },
+    )
   }
   obj([
     ("vkFormat", JsValue::of(c.vk_format)),
@@ -248,39 +263,45 @@ pub fn ktx_read(bytes : @core.TypedArray) -> JsValue {
     (
       "levels",
       arr(
-        c.levels.map(l => obj([
-          ("levelData", JsValue::of(l.level_data)),
-          ("uncompressedByteLength", JsValue::of(l.uncompressed_byte_length)),
-        ])),
+        c.levels.map(l => {
+          obj([
+            ("levelData", JsValue::of(l.level_data)),
+            ("uncompressedByteLength", JsValue::of(l.uncompressed_byte_length)),
+          ])
+        }),
       ),
     ),
     (
       "dataFormatDescriptor",
       arr(
-        c.data_format_descriptor.map(d => obj([
-          ("vendorId", JsValue::of(d.vendor_id)),
-          ("descriptorType", JsValue::of(d.descriptor_type)),
-          ("versionNumber", JsValue::of(d.version_number)),
-          ("colorModel", JsValue::of(d.color_model)),
-          ("colorPrimaries", JsValue::of(d.color_primaries)),
-          ("transferFunction", JsValue::of(d.transfer_function)),
-          ("flags", JsValue::of(d.flags)),
-          ("texelBlockDimension", int_arr(d.texel_block_dimension)),
-          ("bytesPlane", int_arr(d.bytes_plane)),
-          (
-            "samples",
-            arr(
-              d.samples.map(s => obj([
-                ("bitOffset", JsValue::of(s.bit_offset)),
-                ("bitLength", JsValue::of(s.bit_length)),
-                ("channelType", JsValue::of(s.channel_type)),
-                ("samplePosition", int_arr(s.sample_position)),
-                ("sampleLower", JsValue::of(s.sample_lower)),
-                ("sampleUpper", JsValue::of(s.sample_upper)),
-              ])),
+        c.data_format_descriptor.map(d => {
+          obj([
+            ("vendorId", JsValue::of(d.vendor_id)),
+            ("descriptorType", JsValue::of(d.descriptor_type)),
+            ("versionNumber", JsValue::of(d.version_number)),
+            ("colorModel", JsValue::of(d.color_model)),
+            ("colorPrimaries", JsValue::of(d.color_primaries)),
+            ("transferFunction", JsValue::of(d.transfer_function)),
+            ("flags", JsValue::of(d.flags)),
+            ("texelBlockDimension", int_arr(d.texel_block_dimension)),
+            ("bytesPlane", int_arr(d.bytes_plane)),
+            (
+              "samples",
+              arr(
+                d.samples.map(s => {
+                  obj([
+                    ("bitOffset", JsValue::of(s.bit_offset)),
+                    ("bitLength", JsValue::of(s.bit_length)),
+                    ("channelType", JsValue::of(s.channel_type)),
+                    ("samplePosition", int_arr(s.sample_position)),
+                    ("sampleLower", JsValue::of(s.sample_lower)),
+                    ("sampleUpper", JsValue::of(s.sample_upper)),
+                  ])
+                }),
+              ),
             ),
-          ),
-        ])),
+          ])
+        }),
       ),
     ),
     ("keyValue", key_value),
@@ -295,19 +316,21 @@ pub fn ktx_read(bytes : @core.TypedArray) -> JsValue {
             (
               "imageDescs",
               arr(
-                g.image_descs.map(d => obj([
-                  ("imageFlags", JsValue::of(d.image_flags)),
-                  ("rgbSliceByteOffset", JsValue::of(d.rgb_slice_byte_offset)),
-                  ("rgbSliceByteLength", JsValue::of(d.rgb_slice_byte_length)),
-                  (
-                    "alphaSliceByteOffset",
-                    JsValue::of(d.alpha_slice_byte_offset),
-                  ),
-                  (
-                    "alphaSliceByteLength",
-                    JsValue::of(d.alpha_slice_byte_length),
-                  ),
-                ])),
+                g.image_descs.map(d => {
+                  obj([
+                    ("imageFlags", JsValue::of(d.image_flags)),
+                    ("rgbSliceByteOffset", JsValue::of(d.rgb_slice_byte_offset)),
+                    ("rgbSliceByteLength", JsValue::of(d.rgb_slice_byte_length)),
+                    (
+                      "alphaSliceByteOffset",
+                      JsValue::of(d.alpha_slice_byte_offset),
+                    ),
+                    (
+                      "alphaSliceByteLength",
+                      JsValue::of(d.alpha_slice_byte_length),
+                    ),
+                  ])
+                }),
               ),
             ),
             ("endpointsData", JsValue::of(g.endpoints_data)),
@@ -345,7 +368,10 @@ fn describe_space(s : @math.ColorSpaceDefinition) -> JsValue {
       match s.output_color_space_config {
         Some(c) =>
           obj([
-            ("drawingBufferColorSpace", JsValue::of(c.drawing_buffer_color_space)),
+            (
+              "drawingBufferColorSpace",
+              JsValue::of(c.drawing_buffer_color_space),
+            ),
             (
               "toneMappingMode",
               match c.tone_mapping_mode {
@@ -361,6 +387,7 @@ fn describe_space(s : @math.ColorSpaceDefinition) -> JsValue {
 }
 
 ///|
+#export_name("color_spaces_dump")
 pub fn color_spaces_dump() -> JsValue {
   let names = obj([
     ("DisplayP3ColorSpace", JsValue::of(@addon_math.DisplayP3ColorSpace)),
@@ -368,7 +395,10 @@ pub fn color_spaces_dump() -> JsValue {
       "LinearDisplayP3ColorSpace",
       JsValue::of(@addon_math.LinearDisplayP3ColorSpace),
     ),
-    ("LinearRec2020ColorSpace", JsValue::of(@addon_math.LinearRec2020ColorSpace)),
+    (
+      "LinearRec2020ColorSpace",
+      JsValue::of(@addon_math.LinearRec2020ColorSpace),
+    ),
     ("ExtendedSRGBColorSpace", JsValue::of(@addon_math.ExtendedSRGBColorSpace)),
   ])
   let impls = obj([
@@ -471,7 +501,12 @@ pub fn color_spaces_dump() -> JsValue {
   }
   let misc = []
   for s in spaces {
-    let c = @math.Color::new(0.0, 0.0, 0.0).set_rgb(1.0, 0.5, 0.01, color_space=s)
+    let c = @math.Color::new(0.0, 0.0, 0.0).set_rgb(
+      1.0,
+      0.5,
+      0.01,
+      color_space=s,
+    )
     let space = @math.color_management.spaces.get(s).unwrap()
     let has_output = space.output_color_space_config is Some(_)
     let has_working = space.working_color_space_config is Some(_)
@@ -483,9 +518,27 @@ pub fn color_spaces_dump() -> JsValue {
         JsValue::of(c.b),
         JsValue::of(c.get_style(color_space=s)),
         JsValue::of(@math.color_management.get_transfer(s)),
-        JsValue::of(if has_output { @math.color_management.get_tone_mapping_mode(s) } else { "-" }),
-        JsValue::of(if has_output { @math.color_management._get_drawing_buffer_color_space(s) } else { "-" }),
-        JsValue::of(if has_working { @math.color_management._get_unpack_color_space(color_space=s) } else { "-" }),
+        JsValue::of(
+          if has_output {
+            @math.color_management.get_tone_mapping_mode(s)
+          } else {
+            "-"
+          },
+        ),
+        JsValue::of(
+          if has_output {
+            @math.color_management._get_drawing_buffer_color_space(s)
+          } else {
+            "-"
+          },
+        ),
+        JsValue::of(
+          if has_working {
+            @math.color_management._get_unpack_color_space(color_space=s)
+          } else {
+            "-"
+          },
+        ),
       ]),
     )
   }
@@ -499,7 +552,8 @@ pub fn color_spaces_dump() -> JsValue {
 }
 
 ///|
-pub fn worker_pool_new(url : String, limit : Int) -> @utils.WorkerPool {
+#export_name("worker_pool_new")
+pub fn worker_pool_new(url : String, limit : Int32) -> @utils.WorkerPool {
   let pool = @utils.WorkerPool::new()
   if limit > 0 {
     pool.set_worker_limit(limit)
@@ -509,11 +563,13 @@ pub fn worker_pool_new(url : String, limit : Int) -> @utils.WorkerPool {
 }
 
 ///|
-pub fn worker_pool_set_limit(pool : @utils.WorkerPool, limit : Int) -> Unit {
+#export_name("worker_pool_set_limit")
+pub fn worker_pool_set_limit(pool : @utils.WorkerPool, limit : Int32) -> Unit {
   pool.set_worker_limit(limit)
 }
 
 ///|
+#export_name("worker_pool_post")
 pub fn worker_pool_post(
   pool : @utils.WorkerPool,
   msg : JsValue,
@@ -524,6 +580,7 @@ pub fn worker_pool_post(
 }
 
 ///|
+#export_name("worker_pool_state")
 pub fn worker_pool_state(pool : @utils.WorkerPool) -> JsValue {
   obj([
     ("pool", JsValue::of(pool.pool)),
@@ -539,11 +596,13 @@ pub fn worker_pool_state(pool : @utils.WorkerPool) -> JsValue {
 }
 
 ///|
+#export_name("worker_pool_dispose")
 pub fn worker_pool_dispose(pool : @utils.WorkerPool) -> Unit {
   pool.dispose()
 }
 
 ///|
+#export_name("ktx2_basis_worker_source")
 pub fn ktx2_basis_worker_source() -> String {
   @addon_loaders.ktx2_loader_basis_worker
 }
@@ -552,12 +611,11 @@ pub fn ktx2_basis_worker_source() -> String {
 extern "js" fn json_stringify(v : JsValue) -> String = "(v) => JSON.stringify(v)"
 
 ///|
+#export_name("ktx2_tables_json")
 pub fn ktx2_tables_json() -> JsValue {
   let tables = [
-    @addon_loaders.ktx2_loader_basis_format,
-    @addon_loaders.ktx2_loader_transcoder_format,
-    @addon_loaders.ktx2_loader_engine_format,
-    @addon_loaders.ktx2_loader_engine_type,
+    @addon_loaders.ktx2_loader_basis_format, @addon_loaders.ktx2_loader_transcoder_format,
+    @addon_loaders.ktx2_loader_engine_format, @addon_loaders.ktx2_loader_engine_type,
   ]
   arr(
     tables.map(t => {
@@ -571,8 +629,12 @@ pub fn ktx2_tables_json() -> JsValue {
 }
 
 ///|
+#export_name("ktx2_detect_support_webgl")
 pub fn ktx2_detect_support_webgl(gl : JsValue, canvas : JsValue) -> JsValue {
-  let renderer = @webgl.WebGLRenderer::new(canvas=canvas.cast(), context=gl.cast())
+  let renderer = @webgl.WebGLRenderer::new(
+    canvas=canvas.cast(),
+    context=gl.cast(),
+  )
   gl.get("__log").set("length", JsValue::of(0))
   let loader = @addon_loaders.KTX2Loader::new()
   let same = physical_equal(loader.detect_support(renderer), loader)

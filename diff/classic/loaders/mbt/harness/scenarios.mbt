@@ -15,7 +15,7 @@ extern "js" fn js_same(a : JsValue, b : JsValue) -> Bool = "(a, b) => a === b"
 extern "js" fn js_get_string(value : JsValue, key : String) -> String = "(v, k) => String(v[k])"
 
 ///|
-extern "js" fn js_byte_length(value : JsValue) -> Int = "(v) => v.byteLength"
+extern "js" fn js_byte_length(value : JsValue) -> Int32 = "(v) => v.byteLength"
 
 ///|
 extern "js" fn js_error_name(value : JsValue) -> JsValue = "(e) => e.name"
@@ -39,7 +39,11 @@ extern "js" fn js_result(ok : Bool, value : JsValue) -> JsValue = "(ok, value) =
 
 ///|
 /// Notes the value of `f` under `ok`, or the `LoaderError` value under `err`.
-fn js_then_note(f : async () -> JsValue raise @loaders.LoaderError, ok : String, err : String) -> Unit {
+fn js_then_note(
+  f : async () -> JsValue raise @loaders.LoaderError,
+  ok : String,
+  err : String,
+) -> Unit {
   js_then_note_result(
     @js_async.Promise::from_async(async fn() -> JsValue {
       js_result(true, f()) catch {
@@ -119,31 +123,21 @@ fn scenario_file_response_types() -> Unit {
 fn scenario_file_errors() -> Unit {
   let m = manager_with_log("m")
   let l = @loaders.FileLoader::new(manager=m)
-  l.load(
-    "e/404.txt",
-    on_load=d => note("404.onLoad", d),
-    on_error=e => note("404.onError", e),
-  )
-  l.load(
-    "e/net.txt",
-    on_load=d => note("net.onLoad", d),
-    on_error=e => note("net.onError", e),
-  )
-  l.load(
-    "e/zero.txt",
-    on_load=d => note("zero.onLoad", d),
-    on_progress=e => note("zero.onProgress", e.to_js()),
-  )
-  l.load(
-    "e/nolen.txt",
-    on_load=d => note("nolen.onLoad", d),
-    on_progress=e => note("nolen.onProgress", e.to_js()),
-  )
-  l.load(
-    "e/nobody.txt",
-    on_load=d => note("nobody.onLoad", d),
-    on_progress=e => note("nobody.onProgress", e.to_js()),
-  )
+  l.load("e/404.txt", on_load=d => note("404.onLoad", d), on_error=e => {
+    note("404.onError", e)
+  })
+  l.load("e/net.txt", on_load=d => note("net.onLoad", d), on_error=e => {
+    note("net.onError", e)
+  })
+  l.load("e/zero.txt", on_load=d => note("zero.onLoad", d), on_progress=e => {
+    note("zero.onProgress", e.to_js())
+  })
+  l.load("e/nolen.txt", on_load=d => note("nolen.onLoad", d), on_progress=e => {
+    note("nolen.onProgress", e.to_js())
+  })
+  l.load("e/nobody.txt", on_load=d => note("nobody.onLoad", d), on_progress=e => {
+    note("nobody.onProgress", e.to_js())
+  })
   l.load("e/missing.txt")
 }
 
@@ -154,7 +148,10 @@ fn scenario_file_cache_and_abort() -> Unit {
   let l = @loaders.FileLoader::new(manager=m)
   l.load("c/x.txt", on_load=d => {
     note("x1", d)
-    note("cached?", @loaders.Cache::get("file:c/x.txt").unwrap_or(JsValue::undefined()))
+    note(
+      "cached?",
+      @loaders.Cache::get("file:c/x.txt").unwrap_or(JsValue::undefined()),
+    )
     l.load("c/x.txt", on_load=d2 => {
       note("x2", d2)
       @loaders.Cache::set_enabled(false)
@@ -168,23 +165,17 @@ fn scenario_file_cache_and_abort() -> Unit {
 fn scenario_file_abort() -> Unit {
   let m = manager_with_log("m")
   let slow = @loaders.FileLoader::new(manager=m)
-  slow.load(
-    "c/slow.txt",
-    on_load=d => note("slow.onLoad", d),
-    on_error=e => note("slow.onError", e),
-  )
+  slow.load("c/slow.txt", on_load=d => note("slow.onLoad", d), on_error=e => {
+    note("slow.onError", e)
+  })
   slow.abort() |> ignore
-  slow.load(
-    "c/after.txt",
-    on_load=d => note("after.onLoad", d),
-    on_error=e => note("after.onError", e),
-  )
+  slow.load("c/after.txt", on_load=d => note("after.onLoad", d), on_error=e => {
+    note("after.onError", e)
+  })
   let via_manager = @loaders.FileLoader::new(manager=m)
-  via_manager.load(
-    "c/slow2.txt",
-    on_load=d => note("slow2.onLoad", d),
-    on_error=e => note("slow2.onError", e),
-  )
+  via_manager.load("c/slow2.txt", on_load=d => note("slow2.onLoad", d), on_error=e => {
+    note("slow2.onError", e)
+  })
   m.abort() |> ignore
   note_s("aborted", "")
   @loaders.FileLoader::new(manager=m).load(
@@ -198,19 +189,20 @@ fn scenario_file_abort() -> Unit {
 fn scenario_file_load_async() -> Unit {
   let l = @loaders.FileLoader::new(manager=manager_with_log("m"))
   js_then_note(
-    (async fn() -> JsValue raise @loaders.LoaderError {
+    async fn() -> JsValue raise @loaders.LoaderError {
       l.load_async("p/ok.txt", on_progress=e => note("ok.progress", e.to_js()))
-    }),
+    },
     "ok.resolved",
     "ok.rejected",
   )
   js_then_note(
-    async fn() -> JsValue raise @loaders.LoaderError { l.load_async("p/bad.txt") },
+    async fn() -> JsValue raise @loaders.LoaderError {
+      l.load_async("p/bad.txt")
+    },
     "bad.resolved",
     "bad.rejected",
   )
 }
-
 
 ///|
 fn scenario_image_loader() -> Unit {
@@ -220,11 +212,9 @@ fn scenario_image_loader() -> Unit {
     .set_path("img/")
     .set_cross_origin("use-credentials")
     .set_priority("low")
-  let a = l.load(
-    "a.png",
-    on_load=i => note("a.onLoad", i),
-    on_error=e => note("a.onError", e),
-  )
+  let a = l.load("a.png", on_load=i => note("a.onLoad", i), on_error=e => {
+    note("a.onError", e)
+  })
   note("returned", a)
   let s1 = l.load("slow.png", on_load=i => {
     note("slow1.onLoad", i)
@@ -237,16 +227,13 @@ fn scenario_image_loader() -> Unit {
   })
   let s2 = l.load("slow.png", on_load=i => note("slow2.onLoad", i))
   note("same element", js_bool(js_same(s1, s2)))
-  l.load(
-    "missing.png",
-    on_load=i => note("missing.onLoad", i),
-    on_error=e => note("missing.onError", e),
-  )
+  l.load("missing.png", on_load=i => note("missing.onLoad", i), on_error=e => {
+    note("missing.onError", e)
+  })
   |> ignore
-  @loaders.ImageLoader::new(manager=m).load(
-    "data:image/png;base64,AA",
-    on_load=i => note("data.onLoad", i),
-  )
+  @loaders.ImageLoader::new(manager=m).load("data:image/png;base64,AA", on_load=i => {
+    note("data.onLoad", i)
+  })
   |> ignore
 }
 
@@ -268,16 +255,14 @@ fn scenario_texture_loader() -> Unit {
   )
   note("initial image", image_value(tex.val.unwrap()))
   note("initial version", JsValue::of(tex.val.unwrap().version.to_double()))
-  l.load(
-    "missing.png",
-    on_load=t => note("missing.onLoad", image_value(t)),
-    on_error=e => note("missing.onError", e),
-  )
+  l.load("missing.png", on_load=t => note("missing.onLoad", image_value(t)), on_error=e => {
+    note("missing.onError", e)
+  })
   |> ignore
   js_then_note(
-    (async fn() -> JsValue raise @loaders.LoaderError {
+    async fn() -> JsValue raise @loaders.LoaderError {
       image_value(l.load_async("a.png"))
-    }),
+    },
     "async image",
     "async image error",
   )
@@ -289,34 +274,31 @@ fn scenario_cube_texture_loader() -> Unit {
   let l = @loaders.CubeTextureLoader::new(manager=m).set_path("cube/")
   let tex : Ref[@core.Texture?] = Ref(None)
   tex.val = Some(
-    l.load(
-      ["px.png", "nx.png", "py.png", "ny.png", "pz.png", "nz.png"],
-      on_load=t => {
-        note("onLoad", js_bool(physical_equal(t, tex.val.unwrap())))
-        guard t.images() is ImageArray(images) else { abort("no images") }
-        note_s(
-          "images",
-          images
-          .map(i => {
-            guard i is DomImage(i) else { abort("not an image") }
-            js_get_string(i, "src")
-          })
-          .join(","),
-        )
-        note("version", JsValue::of(t.version.to_double()))
-        note_s("colorSpace", t.color_space)
-      },
-    ),
+    l.load(["px.png", "nx.png", "py.png", "ny.png", "pz.png", "nz.png"], on_load=t => {
+      note("onLoad", js_bool(physical_equal(t, tex.val.unwrap())))
+      guard t.images() is ImageArray(images) else { abort("no images") }
+      note_s(
+        "images",
+        images
+        .map(i => {
+          guard i is DomImage(i) else { abort("not an image") }
+          js_get_string(i, "src")
+        })
+        .join(","),
+      )
+      note("version", JsValue::of(t.version.to_double()))
+      note_s("colorSpace", t.color_space)
+    }),
   )
-  guard tex.val.unwrap().images() is ImageArray(images) else { abort("no images") }
+  guard tex.val.unwrap().images() is ImageArray(images) else {
+    abort("no images")
+  }
   note("initial images", JsValue::of(images.length().to_double()))
   @loaders.CubeTextureLoader::new(manager=m)
   .set_path("cube/")
-  .load(
-    ["px.png", "missing.png"],
-    on_load=t => note("never", image_value(t)),
-    on_error=e => note("cube.onError", e),
-  )
+  .load(["px.png", "missing.png"], on_load=t => note("never", image_value(t)), on_error=e => {
+    note("cube.onError", e)
+  })
   |> ignore
 }
 
@@ -346,23 +328,21 @@ fn scenario_image_bitmap_loader() -> Unit {
     on_error=e => note("a.onError", e),
   )
   l.load("bm/a.png", on_load=b => note("a2.onLoad", b))
-  l.load(
-    "bm/empty.png",
-    on_load=b => note("empty.onLoad", b),
-    on_error=e => note("empty.onError", e),
-  )
-  l.load(
-    "bm/empty.png",
-    on_load=b => note("empty2.onLoad", b),
-    on_error=e => note("empty2.onError", e),
-  )
+  l.load("bm/empty.png", on_load=b => note("empty.onLoad", b), on_error=e => {
+    note("empty.onError", e)
+  })
+  l.load("bm/empty.png", on_load=b => note("empty2.onLoad", b), on_error=e => {
+    note("empty2.onError", e)
+  })
 }
 
 ///|
 fn scenario_json_loaders() -> Unit {
   let m = manager_with_log("m")
   @loaders.BufferGeometryLoader::new(manager=m).load("j/geo.json", g => {
-    guard g.get_attribute("position") is Some(position) else { abort("no position") }
+    guard g.get_attribute("position") is Some(position) else {
+      abort("no position")
+    }
     note_s(
       "geo",
       position.array().to_array().map(v => v.to_int().to_string()).join(","),
@@ -382,7 +362,9 @@ fn scenario_json_loaders() -> Unit {
   @loaders.ObjectLoader::new(manager=m).load(
     "j/scene.json",
     on_load=o => {
-      guard o.get_material() is Some(Single(material)) else { abort("no material") }
+      guard o.get_material() is Some(Single(material)) else {
+        abort("no material")
+      }
       note_s(
         "scene.onLoad",
         "\{o.type_} \{o.uuid} \{image_src(material.map.unwrap())}",
@@ -403,11 +385,13 @@ fn scenario_json_loaders() -> Unit {
   )
   let loader = @loaders.ObjectLoader::new(manager=m)
   js_then_note(
-    (async fn() -> JsValue raise @loaders.LoaderError {
+    async fn() -> JsValue raise @loaders.LoaderError {
       let o = loader.load_async("j/scene.json")
-      guard o.get_material() is Some(Single(material)) else { abort("no material") }
+      guard o.get_material() is Some(Single(material)) else {
+        abort("no material")
+      }
       JsValue::of("\{o.uuid} \{image_src(material.map.unwrap())}")
-    }),
+    },
     "async scene",
     "async scene error",
   )
@@ -435,18 +419,20 @@ fn scenario_data_texture_loader() -> Unit {
   tex.val = Some(
     l.load("d/a.bin", on_load=(t, td) => {
       guard t.image() is DataImage(image) else { abort("no data image") }
-      let values = image.data.unwrap().to_array().map(v => v.to_int().to_string()).join(",")
+      let values = image.data
+        .unwrap()
+        .to_array()
+        .map(v => v.to_int().to_string())
+        .join(",")
       note_s(
         "onLoad",
         "\{physical_equal(t, tex.val.unwrap())} \{image.width}x\{image.height} \{values} \{t.min_filter} \{t.mag_filter} \{t.wrap_s} \{t.flip_y} \{t.format} \{t.version} \{t.generate_mipmaps} \{td.width.unwrap()}",
       )
     }),
   )
-  l.load(
-    "d/b.bin",
-    on_load=(_, _) => note_s("never", ""),
-    on_error=e => note("b.onError", e),
-  )
+  l.load("d/b.bin", on_load=(_, _) => note_s("never", ""), on_error=e => {
+    note("b.onError", e)
+  })
   |> ignore
 }
 
@@ -454,16 +440,12 @@ fn scenario_data_texture_loader() -> Unit {
 fn scenario_audio_loader() -> Unit {
   let m = manager_with_log("m")
   let l = @loaders.AudioLoader::new(manager=m)
-  l.load(
-    "au/a.mp3",
-    on_load=b => note("a.onLoad", b.to_js()),
-    on_error=e => note("a.onError", e),
-  )
-  l.load(
-    "au/empty.mp3",
-    on_load=b => note("empty.onLoad", b.to_js()),
-    on_error=e => note("empty.onError", e),
-  )
+  l.load("au/a.mp3", on_load=b => note("a.onLoad", b.to_js()), on_error=e => {
+    note("a.onError", e)
+  })
+  l.load("au/empty.mp3", on_load=b => note("empty.onLoad", b.to_js()), on_error=e => {
+    note("empty.onError", e)
+  })
 }
 
 ///|
@@ -474,7 +456,10 @@ fn scenario_loading_manager() -> Unit {
   @loaders.FileLoader::new(manager=m).load("x.txt", on_load=d => note("x", d))
   let loader = @loaders.Loader::new()
   m.add_handler(@loaders.RegExp::new("\\.jpg$", flags="i"), loader) |> ignore
-  m.add_handler(@loaders.RegExp::new("\\.png$", flags="gi"), @loaders.Loader::new())
+  m.add_handler(
+    @loaders.RegExp::new("\\.png$", flags="gi"),
+    @loaders.Loader::new(),
+  )
   |> ignore
   fn is_loader(handler : &@loaders.LoaderLike?) -> Bool {
     handler is Some(handler) && physical_equal(handler.loader(), loader)

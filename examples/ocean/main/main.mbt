@@ -7,9 +7,10 @@
 ///|
 /// Base URL of the shared assets (models, textures, decoders); the page sets it from
 /// examples/assets.js before `start`.
-let assets_base : Ref[String] = { val: "../../.repos/three.js/examples/" }
+let assets_base : Ref[String] = { val: "../../.repos/three.js/examples/", }
 
 ///|
+#export_name("set_assets")
 pub fn set_assets(base : String) -> Unit {
   assets_base.val = base
 }
@@ -18,7 +19,7 @@ pub fn set_assets(base : String) -> Unit {
 const DUCKS : Int32 = 7
 
 ///|
-struct App {
+priv struct App {
   renderer : @nodes.Renderer
   camera : @core.Object3D
 }
@@ -50,6 +51,7 @@ fn deg(d : Double) -> Double {
 }
 
 ///|
+#export_name("start")
 pub fn start(
   canvas : @core.JsValue,
   width : Double,
@@ -237,6 +239,7 @@ pub fn start(
 }
 
 ///|
+#export_name("resize")
 pub fn resize(width : Double, height : Double) -> Unit {
   guard app.val is Some({ renderer, camera, }) else { return }
   renderer.set_size(width, height, update_style=false)
@@ -246,6 +249,7 @@ pub fn resize(width : Double, height : Double) -> Unit {
 
 ///|
 /// Moves the sun (degrees) and stops the automatic cycle.
+#export_name("set_sun")
 pub fn set_sun(elevation_deg : Double, azimuth_deg : Double) -> Unit {
   elevation.val = elevation_deg
   azimuth.val = azimuth_deg
@@ -254,17 +258,20 @@ pub fn set_sun(elevation_deg : Double, azimuth_deg : Double) -> Unit {
 }
 
 ///|
+#export_name("set_cycle")
 pub fn set_cycle(on : Bool) -> Unit {
   cycle.val = on
 }
 
 ///|
+#export_name("set_exposure")
 pub fn set_exposure(exposure : Double) -> Unit {
   guard app.val is Some({ renderer, .. }) else { return }
   renderer.tone_mapping_exposure = exposure
 }
 
 ///|
+#export_name("set_clouds")
 pub fn set_clouds(coverage : Double) -> Unit {
   guard sky_ref.val is Some(sky) else { return }
   @nodes.InputNode::set_value(
@@ -272,9 +279,4 @@ pub fn set_clouds(coverage : Double) -> Unit {
     Number(coverage),
   )
   sun_dirty.val = true
-}
-
-///|
-fn main {
-
 }

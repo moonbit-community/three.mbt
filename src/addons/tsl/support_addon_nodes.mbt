@@ -41,9 +41,9 @@
 
 ///|
 /// An add-on ES module's top-level state, evaluated once on first use (`get`).
-pub struct AddonModule[T] {
-  priv init : () -> T
-  priv mut value : T?
+struct AddonModule[T] {
+  init : () -> T
+  mut value : T?
 }
 
 ///|

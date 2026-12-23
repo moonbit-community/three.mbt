@@ -14,7 +14,11 @@ priv struct CustomLighting {
 }
 
 ///|
-impl @nodes.LightingClass for CustomLighting with fn create_node(self, _, lights) {
+impl @nodes.LightingClass for CustomLighting with fn create_node(
+  self,
+  _,
+  lights,
+) {
   @nodes.LightsNode::set_lights((self.make)(), lights)
 }
 
@@ -24,7 +28,7 @@ fn custom_lighting(make : () -> @nodes.Node) -> @nodes.Lighting {
 }
 
 ///|
-fn point_lights(scene : @core.Object3D, count : Int) -> Unit {
+fn point_lights(scene : @core.Object3D, count : Int32) -> Unit {
   for i in 0..<count {
     let l = @core.PointLight::new(
       color=@math.Color::from_hex(0xffffff * (i + 1) / count),

@@ -193,6 +193,7 @@ fn shared(a : @core.Material, b : @core.Material) -> Json {
   Json::object(o)
 }
 
+#export_name("run")
 pub fn run(input : String) -> String {
   let parsed = @json.parse(input) catch { _ => abort("input") }
   guard parsed is Object(req) else { abort("input") }
@@ -278,5 +279,3 @@ pub fn run(input : String) -> String {
   }
   result.stringify()
 }
-
-fn main { }

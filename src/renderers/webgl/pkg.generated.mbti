@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three/renderers/webgl"
 
 import {
@@ -726,8 +726,6 @@ pub fn HTMLCanvasElement::set_style_width(Self, String) -> Unit
 pub fn HTMLCanvasElement::set_width(Self, Int32) -> Unit
 pub fn HTMLCanvasElement::width(Self) -> Int32
 
-type JsWeakMap
-
 pub(all) struct LightProbeGridUniforms {
   textures : Array[@core.UniformValue]
   min : Array[@core.UniformValue]
@@ -946,9 +944,7 @@ pub(all) struct UniformsLibLTC {
   mut ltc_half_2 : @core.Texture?
 }
 
-pub struct WeakMap[K, V] {
-  // private fields
-}
+type WeakMap[K, V]
 pub fn[K, V] WeakMap::delete(Self[K, V], K) -> Unit
 pub fn[K, V] WeakMap::get(Self[K, V], K) -> V?
 pub fn[K, V] WeakMap::has(Self[K, V], K) -> Bool

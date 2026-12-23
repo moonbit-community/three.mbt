@@ -24,7 +24,7 @@ extern "js" fn sort_entries(a : JsValue) -> JsValue = "(a) => a.sort((x, y) => (
 
 ///|
 #external
-type IdMap
+priv type IdMap
 
 ///|
 extern "js" fn IdMap::new() -> IdMap = "() => new Map()"
@@ -33,7 +33,7 @@ extern "js" fn IdMap::new() -> IdMap = "() => new Map()"
 extern "js" fn IdMap::lookup(self : IdMap, k : JsValue) -> JsValue = "(m, k) => m.get(k)"
 
 ///|
-extern "js" fn IdMap::add(self : IdMap, k : JsValue) -> Int = "(m, k) => { const i = m.size; m.set(k, i); return i; }"
+extern "js" fn IdMap::add(self : IdMap, k : JsValue) -> Int32 = "(m, k) => { const i = m.size; m.set(k, i); return i; }"
 
 ///|
 fn[T] js(v : T) -> JsValue {
@@ -46,7 +46,7 @@ fn num(v : Double) -> JsValue {
 }
 
 ///|
-fn int(v : Int) -> JsValue {
+fn int(v : Int32) -> JsValue {
   JsValue::of(v.to_double())
 }
 
@@ -91,7 +91,12 @@ priv struct Ctx {
 }
 
 ///|
-fn Ctx::id(self : Ctx, kind : String, key : JsValue, f : (Int) -> Unit) -> Int {
+fn Ctx::id(
+  self : Ctx,
+  kind : String,
+  key : JsValue,
+  f : (Int32) -> Unit,
+) -> Int32 {
   let m = self.ids[kind]
   let found = m.lookup(key)
   if !found.is_undefined() {
@@ -103,7 +108,7 @@ fn Ctx::id(self : Ctx, kind : String, key : JsValue, f : (Int) -> Unit) -> Int {
 }
 
 ///|
-fn set_at(a : Array[JsValue], i : Int, v : JsValue) -> Unit {
+fn set_at(a : Array[JsValue], i : Int32, v : JsValue) -> Unit {
   while a.length() <= i {
     a.push(null_())
   }
@@ -120,7 +125,7 @@ fn Ctx::attr_key(attr : @core.GeometryAttribute) -> JsValue {
 }
 
 ///|
-fn Ctx::attr_id(self : Ctx, attr : @core.GeometryAttribute) -> Int {
+fn Ctx::attr_id(self : Ctx, attr : @core.GeometryAttribute) -> Int32 {
   self.id("attr", Ctx::attr_key(attr), fn(i) {
     set_at(self.attributes, i, null_())
     set_at(self.attributes, i, self.attr_dump(attr))
@@ -128,7 +133,7 @@ fn Ctx::attr_id(self : Ctx, attr : @core.GeometryAttribute) -> Int {
 }
 
 ///|
-fn Ctx::ib_id(self : Ctx, ib : @core.InterleavedBuffer) -> Int {
+fn Ctx::ib_id(self : Ctx, ib : @core.InterleavedBuffer) -> Int32 {
   self.id("ib", js(ib), fn(i) {
     let d = obj()
     put(d, "stride", int(ib.stride))
@@ -166,17 +171,7 @@ fn Ctx::attr_dump(self : Ctx, attr : @core.GeometryAttribute) -> JsValue {
     }
     Buffer(a) => {
       let instanced = a.is_instanced_buffer_attribute()
-      put(
-        d,
-        "kind",
-        js(
-          if instanced {
-            "instanced"
-          } else {
-            "buffer"
-          },
-        ),
-      )
+      put(d, "kind", js(if instanced { "instanced" } else { "buffer" }))
       put(d, "name", js(a.name))
       put(d, "itemSize", int(a.item_size))
       put(d, "normalized", js(a.normalized))
@@ -366,7 +361,7 @@ fn material_maps(m : @core.Material) -> Array[(String, @core.Texture?)] {
 }
 
 ///|
-fn Ctx::mat_id(self : Ctx, m : @core.Material) -> Int {
+fn Ctx::mat_id(self : Ctx, m : @core.Material) -> Int32 {
   self.id("mat", js(m), fn(i) {
     set_at(self.materials, i, null_())
     set_at(self.materials, i, self.mat_dump(m))
@@ -427,7 +422,7 @@ fn Ctx::mat_dump(self : Ctx, m : @core.Material) -> JsValue {
 }
 
 ///|
-fn Ctx::geo_id(self : Ctx, g : @core.BufferGeometry) -> Int {
+fn Ctx::geo_id(self : Ctx, g : @core.BufferGeometry) -> Int32 {
   self.id("geo", js(g), fn(i) {
     set_at(self.geometries, i, null_())
     set_at(self.geometries, i, self.geo_dump(g))
@@ -447,10 +442,12 @@ fn Ctx::geo_dump(self : Ctx, g : @core.BufferGeometry) -> JsValue {
       arr([
         js(k),
         arr(
-          list.map(a => if js(a).is_undefined() {
-            null_()
-          } else {
-            int(self.attr_id(a))
+          list.map(a => {
+            if js(a).is_undefined() {
+              null_()
+            } else {
+              int(self.attr_id(a))
+            }
           }),
         ),
       ]),
@@ -508,7 +505,7 @@ fn Ctx::geo_dump(self : Ctx, g : @core.BufferGeometry) -> JsValue {
 }
 
 ///|
-fn Ctx::skel_id(self : Ctx, s : @core.Skeleton) -> Int {
+fn Ctx::skel_id(self : Ctx, s : @core.Skeleton) -> Int32 {
   self.id("skel", js(s), fn(i) {
     set_at(self.skeletons, i, null_())
     let d = obj()
@@ -520,7 +517,7 @@ fn Ctx::skel_id(self : Ctx, s : @core.Skeleton) -> Int {
 }
 
 ///|
-fn Ctx::obj_id(self : Ctx, o : @core.Object3D) -> Int {
+fn Ctx::obj_id(self : Ctx, o : @core.Object3D) -> Int32 {
   self.id("obj", js(o), fn(i) {
     set_at(self.objects, i, null_())
     set_at(self.objects, i, self.obj_dump(o))
@@ -699,7 +696,7 @@ fn Ctx::obj_dump(self : Ctx, o : @core.Object3D) -> JsValue {
 }
 
 ///|
-fn Ctx::visit(self : Ctx, o : @core.Object3D) -> Int {
+fn Ctx::visit(self : Ctx, o : @core.Object3D) -> Int32 {
   let i = self.obj_id(o)
   let d = self.objects[i]
   put(
@@ -792,8 +789,9 @@ fn ref_dump(r : @gltf.GLTFReference?) -> JsValue {
 }
 
 ///|
+#export_name("dump_result")
 pub fn dump_result(gltf : @gltf.GLTFResult) -> JsValue {
-  let ids = {}
+  let ids : Map[String, IdMap] = Map([])
   for k in ["obj", "geo", "mat", "tex", "attr", "ib", "skel", "src"] {
     ids[k] = IdMap::new()
   }
@@ -821,9 +819,11 @@ pub fn dump_result(gltf : @gltf.GLTFResult) -> JsValue {
     result,
     "cameras",
     arr(
-      gltf.cameras.map(c => match c {
-        Some(c) => int(ctx.visit(c))
-        None => null_()
+      gltf.cameras.map(c => {
+        match c {
+          Some(c) => int(ctx.visit(c))
+          None => null_()
+        }
       }),
     ),
   )
@@ -878,6 +878,7 @@ pub fn dump_result(gltf : @gltf.GLTFResult) -> JsValue {
 ///|
 /// Loads `url` with a fresh GLTFLoader (+ Draco, KTX2, meshopt from `opts`), resolving
 /// to the dump; rejects with the error.
+#export_name("load_model")
 pub fn load_model(url : String, opts : JsValue) -> JsValue {
   @utils.AddonPromise::new(fn(resolve, reject) {
     let draco = @gltf.DRACOLoader::new()
@@ -923,29 +924,29 @@ pub fn load_model(url : String, opts : JsValue) -> JsValue {
 
 ///|
 /// A user plugin, mirrored by `TestPlugin` in run.mjs.
-struct TestPlugin {
+priv struct TestPlugin {
   parser : @gltf.GLTFParser
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with name(_) {
+impl @gltf.GLTFPlugin for TestPlugin with fn name(_) {
   "TEST_plugin"
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with before_root(self) {
+impl @gltf.GLTFPlugin for TestPlugin with fn before_root(self) {
   self.parser.json.set("__beforeRoot", js(true))
   Some(@utils.AddonPromise::resolve_undefined())
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with after_root(_, result) {
+impl @gltf.GLTFPlugin for TestPlugin with fn after_root(_, result) {
   result.user_data.set("afterRoot", int(result.scenes.length()))
   Some(@utils.AddonPromise::resolve_undefined())
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with create_node_attachment(self, index) {
+impl @gltf.GLTFPlugin for TestPlugin with fn create_node_attachment(self, index) {
   let node_def : JsValue = node_at(self.parser.json.get("nodes"), index)
   if node_def.get("name").is_undefined() || node_def.get("name").cast() != "Cam" {
     return None
@@ -956,7 +957,7 @@ impl @gltf.GLTFPlugin for TestPlugin with create_node_attachment(self, index) {
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with get_material_type(self, index) {
+impl @gltf.GLTFPlugin for TestPlugin with fn get_material_type(self, index) {
   let def = node_at(self.parser.json.get("materials"), index)
   if !def.get("name").is_undefined() && def.get("name").cast() == "mask_default" {
     Some(MeshBasicMaterial)
@@ -966,7 +967,7 @@ impl @gltf.GLTFPlugin for TestPlugin with get_material_type(self, index) {
 }
 
 ///|
-impl @gltf.GLTFPlugin for TestPlugin with extend_material_params(
+impl @gltf.GLTFPlugin for TestPlugin with fn extend_material_params(
   self,
   index,
   params,
@@ -980,7 +981,7 @@ impl @gltf.GLTFPlugin for TestPlugin with extend_material_params(
 }
 
 ///|
-extern "js" fn node_at(a : JsValue, i : Int) -> JsValue = "(a, i) => a[i]"
+extern "js" fn node_at(a : JsValue, i : Int32) -> JsValue = "(a, i) => a[i]"
 
 ///|
 fn test_plugin_callback(parser : @gltf.GLTFParser) -> &@gltf.GLTFPlugin {

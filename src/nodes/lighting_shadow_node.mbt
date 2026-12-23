@@ -842,7 +842,7 @@ pub fn ShadowNode::update_shadow_base(node : Node, frame : NodeFrame) -> Unit {
   let camera = frame.camera.unwrap()
   let shadow_type = renderer.shadow_map.type_
   let shadow_camera_layer = shadow.camera.layers.mask
-  if shadow_node_js_and(shadow.camera.layers.mask, 0xFFFFFFFE) == 0.0 {
+  if shadow_node_js_and(shadow.camera.layers.mask, 4294967294.0) == 0.0 { // 0xFFFFFFFE
     shadow.camera.layers.mask = camera.layers.mask
   }
   let current_render_object_function = renderer.get_render_object_function()

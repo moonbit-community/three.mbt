@@ -22,16 +22,19 @@ fn ids_of(events : Array[@core.JsValue]) -> @core.JsValue {
 // scene helpers
 
 ///|
+#export_name("scene")
 pub fn scene() -> @core.JsValue {
   @core.JsValue::of(@core.Scene::new())
 }
 
 ///|
+#export_name("group")
 pub fn group() -> @core.JsValue {
   @core.JsValue::of(@core.Group::new())
 }
 
 ///|
+#export_name("box_mesh")
 pub fn box_mesh(w : Double, h : Double, d : Double) -> @core.JsValue {
   @core.JsValue::of(
     @core.Mesh::new(
@@ -60,15 +63,15 @@ fn fly_set(c : @controls.FlyControls, prop : String, v : @core.JsValue) -> Unit 
 ///|
 fn fly_call(
   c : @controls.FlyControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "update" => c.update(arg_num(args, 0))
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("fly_call \{method}")
+    _ => abort("fly_call \{method_name}")
   }
   undef()
 }
@@ -140,14 +143,16 @@ fn fp_set(
 ///|
 fn fp_call(
   c : @controls.FirstPersonControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "update" => c.update(arg_num(args, 0))
     "lookAt" =>
       if js_len(args) == 3 {
-        ignore(c.look_at_xyz(arg_num(args, 0), arg_num(args, 1), arg_num(args, 2)))
+        ignore(
+          c.look_at_xyz(arg_num(args, 0), arg_num(args, 1), arg_num(args, 2)),
+        )
       } else {
         let t = @math.Vector3::new(0.0, 0.0, 0.0)
         set_v3(t, arg(args, 0))
@@ -157,7 +162,7 @@ fn fp_call(
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("fp_call \{method}")
+    _ => abort("fp_call \{method_name}")
   }
   undef()
 }
@@ -213,11 +218,12 @@ fn pl_set(
 ///|
 fn pl_call(
   c : @controls.PointerLockControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
-    "getDirection" => return v3(c.get_direction(@math.Vector3::new(9.0, 9.0, 9.0)))
+  match method_name {
+    "getDirection" =>
+      return v3(c.get_direction(@math.Vector3::new(9.0, 9.0, 9.0)))
     "moveForward" => c.move_forward(arg_num(args, 0))
     "moveRight" => c.move_right(arg_num(args, 0))
     "lock" =>
@@ -230,7 +236,7 @@ fn pl_call(
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("pl_call \{method}")
+    _ => abort("pl_call \{method_name}")
   }
   undef()
 }
@@ -280,17 +286,17 @@ fn tb_set(
 ///|
 fn tb_call(
   c : @controls.TrackballControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "update" => c.update()
     "reset" => c.reset()
     "handleResize" => c.handle_resize()
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("tb_call \{method}")
+    _ => abort("tb_call \{method_name}")
   }
   undef()
 }
@@ -335,7 +341,11 @@ fn tb_get(c : @controls.TrackballControls, path : String) -> @core.JsValue {
 // drag
 
 ///|
-fn drag_set(c : @controls.DragControls, prop : String, v : @core.JsValue) -> Unit {
+fn drag_set(
+  c : @controls.DragControls,
+  prop : String,
+  v : @core.JsValue,
+) -> Unit {
   if base_set(c.base, prop, v) {
     return
   }
@@ -350,14 +360,14 @@ fn drag_set(c : @controls.DragControls, prop : String, v : @core.JsValue) -> Uni
 ///|
 fn drag_call(
   c : @controls.DragControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("drag_call \{method}")
+    _ => abort("drag_call \{method_name}")
   }
   undef()
 }
@@ -406,14 +416,7 @@ fn tc_set(
     "maxY" => c.set_max_y(vnum(v))
     "minZ" => c.set_min_z(vnum(v))
     "maxZ" => c.set_max_z(vnum(v))
-    "axis" =>
-      c.set_axis(
-        if js_is_nullish(v) {
-          None
-        } else {
-          Some(vstr(v))
-        },
-      )
+    "axis" => c.set_axis(if js_is_nullish(v) { None } else { Some(vstr(v)) })
     "camera" => c.set_camera(obj(v))
     "viewport" =>
       c.set_viewport(
@@ -439,17 +442,21 @@ fn tc_pointer(v : @core.JsValue) -> @controls.TransformControlsPointer? {
   if js_is_nullish(v) {
     None
   } else {
-    Some({ x: vnum(v.get("x")), y: vnum(v.get("y")), button: vnum(v.get("button")) })
+    Some({
+      x: vnum(v.get("x")),
+      y: vnum(v.get("y")),
+      button: vnum(v.get("button")),
+    })
   }
 }
 
 ///|
 fn tc_call(
   c : @controls.TransformControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  match method {
+  match method_name {
     "attach" => ignore(c.attach(obj(arg(args, 0))))
     "detach" => ignore(c.detach())
     "reset" => c.reset()
@@ -475,7 +482,7 @@ fn tc_call(
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("tc_call \{method}")
+    _ => abort("tc_call \{method_name}")
   }
   undef()
 }
@@ -628,7 +635,11 @@ fn ab_mouse(v : @core.JsValue) -> @controls.ArcballMouse {
 extern "js" fn js_typeof_str(v : @core.JsValue) -> Bool = "(v) => typeof v === 'string'"
 
 ///|
-fn ab_set(c : @controls.ArcballControls, prop : String, v : @core.JsValue) -> Unit {
+fn ab_set(
+  c : @controls.ArcballControls,
+  prop : String,
+  v : @core.JsValue,
+) -> Unit {
   if base_set(c.base, prop, v) {
     return
   }
@@ -662,10 +673,10 @@ fn ab_set(c : @controls.ArcballControls, prop : String, v : @core.JsValue) -> Un
 ///|
 fn ab_call(
   c : @controls.ArcballControls,
-  method : String,
+  method_name : String,
   args : @core.JsValue,
 ) -> @core.JsValue {
-  let key = fn(i : Int) -> String? {
+  let key = fn(i : Int32) -> String? {
     let v = arg(args, i)
     if js_is_nullish(v) {
       None
@@ -673,7 +684,7 @@ fn ab_call(
       Some(vstr(v))
     }
   }
-  match method {
+  match method_name {
     "update" => c.update()
     "reset" => c.reset()
     "saveState" => c.save_state()
@@ -684,7 +695,11 @@ fn ab_call(
     "setTbRadius" => c.set_tb_radius(arg_num(args, 0))
     "setMouseAction" =>
       return bool(
-        c.set_mouse_action(vstr(arg(args, 0)), ab_mouse(arg(args, 1)), key?=key(2)),
+        c.set_mouse_action(
+          vstr(arg(args, 0)),
+          ab_mouse(arg(args, 1)),
+          key?=key(2),
+        ),
       )
     "unsetMouseAction" =>
       return bool(c.unset_mouse_action(ab_mouse(arg(args, 0)), key?=key(1)))
@@ -692,7 +707,7 @@ fn ab_call(
     "dispose" => c.dispose()
     "connect" => c.connect(arg(args, 0))
     "disconnect" => c.disconnect()
-    _ => abort("ab_call \{method}")
+    _ => abort("ab_call \{method_name}")
   }
   undef()
 }

@@ -1321,8 +1321,8 @@ pub fn BufferGeometryUtils::to_creased_normals(
 ///|
 /// Upstream's `Map<InterleavedBuffer, InterleavedBuffer>` of `remapAttribute`, keyed by
 /// identity.
-pub struct RemapBuffers {
-  priv entries : Array[(@core.InterleavedBuffer, @core.InterleavedBuffer)]
+struct RemapBuffers {
+  entries : Array[(@core.InterleavedBuffer, @core.InterleavedBuffer)]
 }
 
 ///|

@@ -23,6 +23,7 @@ let names : Array[String] = [
 
 ///|
 /// The scene names, in page order.
+#export_name("scene_names")
 pub fn scene_names() -> Array[String] {
   names
 }
@@ -86,7 +87,10 @@ fn setup(name : String) -> Setup? {
 
 ///|
 /// Builds the scene around the loaded asset: lights, camera, the posed animation.
-fn build(s : Setup, gltf : @gltf.GLTFResult) -> (@three.Object3D, @three.Object3D) {
+fn build(
+  s : Setup,
+  gltf : @addon_loaders.GLTFResult,
+) -> (@three.Object3D, @three.Object3D) {
   let scene = @three.Scene::new()
   scene.as_scene().background = Some(Color(@three.Color::from_hex(0x334455)))
   scene.add(
@@ -127,17 +131,18 @@ fn build(s : Setup, gltf : @gltf.GLTFResult) -> (@three.Object3D, @three.Object3
 ///|
 /// Renders scene `name` into `canvas` and passes the pixels (or `null` for an unknown
 /// name) to `done`; `fail` receives a loading error.
+#export_name("render_scene")
 pub fn render_scene(
   name : String,
   canvas : @three.JsValue,
   done : (@three.JsValue) -> Unit,
   fail : (@three.JsValue) -> Unit,
-  force_webgl~ : Bool = false,
+  force_webgl : Bool,
 ) -> Unit {
   guard setup(name) is Some(s) else { done(@three.JsValue::null()) }
-  let draco = @gltf.DRACOLoader::new()
+  let draco = @addon_loaders.DRACOLoader::new()
   draco.set_decoder_path(DRACO_PATH) |> ignore
-  let loader = @gltf.GLTFLoader::new().set_draco_loader(draco)
+  let loader = @addon_loaders.GLTFLoader::new().set_draco_loader(draco)
   loader.load(
     s.url,
     fn(gltf) {
@@ -149,7 +154,11 @@ pub fn render_scene(
         force_webgl~,
       )
       renderer.set_pixel_ratio(1.0)
-      renderer.set_size(WIDTH.to_double(), HEIGHT.to_double(), update_style=false)
+      renderer.set_size(
+        WIDTH.to_double(),
+        HEIGHT.to_double(),
+        update_style=false,
+      )
       renderer.init(on_done=fn(_) {
         let target = @three.RenderTarget::new(width=WIDTH, height=HEIGHT)
         renderer.set_render_target(Some(target))
@@ -170,9 +179,4 @@ pub fn render_scene(
       fail(e)
     },
   )
-}
-
-///|
-fn main {
-
 }

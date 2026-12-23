@@ -34,19 +34,31 @@ extern "js" fn arr_push(a : Any, v : Any) -> Unit = "(a, v) => { a.push(v); }"
 ///|
 fn Any::num(self : Any, k : String) -> Double? {
   let v = obj_get(self, k)
-  if is_undefined(v) { None } else { Some(from_any(v)) }
+  if is_undefined(v) {
+    None
+  } else {
+    Some(from_any(v))
+  }
 }
 
 ///|
 fn Any::bool(self : Any, k : String) -> Bool? {
   let v = obj_get(self, k)
-  if is_undefined(v) { None } else { Some(from_any(v)) }
+  if is_undefined(v) {
+    None
+  } else {
+    Some(from_any(v))
+  }
 }
 
 ///|
 fn Any::numbers(self : Any, k : String) -> Array[Double]? {
   let v = obj_get(self, k)
-  if is_undefined(v) { None } else { Some(Array::from_fixed_array(from_any(v))) }
+  if is_undefined(v) {
+    None
+  } else {
+    Some(Array::from_fixed_array(from_any(v)))
+  }
 }
 
 ///|
@@ -56,7 +68,9 @@ fn Any::points2(self : Any, k : String) -> Array[@math.Vector2]? {
     None
   } else {
     let points : FixedArray[FixedArray[Double]] = from_any(v)
-    Some(Array::from_fixed_array(points).map(p => @math.Vector2::new(p[0], p[1])))
+    Some(
+      Array::from_fixed_array(points).map(p => @math.Vector2::new(p[0], p[1])),
+    )
   }
 }
 
@@ -113,13 +127,13 @@ fn build_spec(spec : Any) -> @core.BufferGeometry {
 }
 
 ///|
-extern "js" fn arr_len(a : Any) -> Int = "(a) => a.length"
+extern "js" fn arr_len(a : Any) -> Int32 = "(a) => a.length"
 
 ///|
-extern "js" fn arr_at(a : Any, i : Int) -> Any = "(a, i) => a[i]"
+extern "js" fn arr_at(a : Any, i : Int32) -> Any = "(a, i) => a[i]"
 
 ///|
-fn Any::at_num(self : Any, i : Int) -> Double {
+fn Any::at_num(self : Any, i : Int32) -> Double {
   from_any(arr_at(self, i))
 }
 
@@ -139,7 +153,7 @@ fn[T : @extras.PathLike] apply_ops(
   for i = 0; i < arr_len(ops); i = i + 1 {
     let op = arr_at(ops, i)
     let name : String = from_any(arr_at(op, 0))
-    let n = (k : Int) => op.at_num(k)
+    let n = (k : Int32) => op.at_num(k)
     match name {
       "moveTo" => target.move_to(n(1), n(2)) |> ignore
       "lineTo" => target.line_to(n(1), n(2)) |> ignore
@@ -583,15 +597,34 @@ fn snapshot(g : @core.BufferGeometry) -> Any {
   }
   let groups = arr_new()
   for group in g.groups {
-    arr_push(groups, any_array([group.start.to_double(), group.count, group.material_index.to_double()]))
+    arr_push(
+      groups,
+      any_array([
+        group.start.to_double(),
+        group.count,
+        group.material_index.to_double(),
+      ]),
+    )
   }
   obj_set(o, "groups", groups)
-  obj_set(o, "drawRange", any_array([g.draw_range.start.to_double(), g.draw_range.count]))
+  obj_set(
+    o,
+    "drawRange",
+    any_array([g.draw_range.start.to_double(), g.draw_range.count]),
+  )
   match g.parameters {
     Some(p) => {
-      obj_set(o, "parameters", any(Json::object(p.resolved_values()).stringify()))
+      obj_set(
+        o,
+        "parameters",
+        any(Json::object(p.resolved_values()).stringify()),
+      )
       obj_set(o, "parameterKeys", any_array(p.values.keys().collect()))
-      obj_set(o, "shapes", any_array(p.shapes.map(s => s.to_json().stringify())))
+      obj_set(
+        o,
+        "shapes",
+        any_array(p.shapes.map(s => s.to_json().stringify())),
+      )
     }
     None => obj_set(o, "parameters", any(()))
   }
@@ -601,6 +634,7 @@ fn snapshot(g : @core.BufferGeometry) -> Any {
 
 ///|
 /// Everything measured about one case. Mutates nothing shared between the steps.
+#export_name("snapshot_case")
 pub fn snapshot_case(spec : Any) -> Any {
   last_shapes.clear()
   let name : String = from_any(obj_get(spec, "name"))
@@ -618,7 +652,11 @@ pub fn snapshot_case(spec : Any) -> Any {
   // clone
   let clone = g.clone()
   obj_set(result, "clone", snapshot(clone))
-  obj_set(result, "cloneIdentity", any(clone.uuid != g.uuid && clone.id != g.id))
+  obj_set(
+    result,
+    "cloneIdentity",
+    any(clone.uuid != g.uuid && clone.id != g.id),
+  )
   // copy onto another class
   let target = @geometries.BoxGeometry::new()
   target.copy(g) |> ignore
@@ -641,6 +679,7 @@ pub fn snapshot_case(spec : Any) -> Any {
 
 ///|
 /// Separate from `snapshot_case`, so a throw here cannot hide the other comparisons.
+#export_name("from_json_case")
 pub fn from_json_case(name : String, json_text : String) -> Any {
   match from_json(name, try! @json.parse(json_text)) {
     Some(restored) => snapshot(restored)

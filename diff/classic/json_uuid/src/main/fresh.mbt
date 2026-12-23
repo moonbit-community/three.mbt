@@ -3,12 +3,12 @@
 // the id counters, and `toJSON()` where the class has one.
 
 ///|
-struct Base {
-  o : Int
-  g : Int
-  m : Int
-  t : Int
-  s : Int
+priv struct Base {
+  o : Int32
+  g : Int32
+  m : Int32
+  t : Int32
+  s : Int32
 }
 
 ///|
@@ -23,7 +23,7 @@ fn base() -> Base {
 }
 
 ///|
-fn entry(path : String, uuid : String, id : Int) -> Json {
+fn entry(path : String, uuid : String, id : Int32) -> Json {
   [Json::string(path), Json::string(uuid), Json::number(id.to_double())]
 }
 
@@ -132,7 +132,7 @@ fn probe_render_target(
 }
 
 ///|
-enum Fresh {
+priv enum Fresh {
   O(@core.Object3D)
   G(@core.BufferGeometry)
   M(@core.Material)
@@ -263,6 +263,7 @@ fn build(name : String) -> Fresh {
 ///|
 /// `{ probes, json }` for a fresh `name`, with `Math.random` already reseeded by run.mjs
 /// after `base()` ran.
+#export_name("fresh")
 pub fn fresh(name : String) -> String {
   let b = base()
   reseed_hook()

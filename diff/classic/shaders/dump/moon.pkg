@@ -1,9 +1,10 @@
 import {
   "moonbit-community/three/renderers/shaders",
   "moonbit-community/three/core",
-  "moonbit-community/three/math",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: { "js": { "exports": [ "dump" ], "format": "esm" } },
+  link: { "js": { "format": "esm" } },
 )

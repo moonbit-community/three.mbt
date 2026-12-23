@@ -1,0 +1,16 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-diff-geometries/main"
+
+// Values
+pub fn from_json_case(String, String) -> Any
+
+pub fn snapshot_case(Any) -> Any
+
+// Errors
+
+// Types and methods
+type Any
+
+// Type aliases
+
+// Traits

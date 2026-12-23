@@ -5,12 +5,8 @@ import {
   "moonbit-community/three/math",
 }
 
+pkgtype(kind: "foreign_library")
+
 options(
-  "is-main": true,
-  link: {
-    "js": {
-      "exports": [ "run_mbt" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

@@ -4,16 +4,12 @@ import {
   "moonbit-community/three/core",
   "moonbit-community/three/math",
   "moonbit-community/three/animation",
-  "moonbit-community/three/loaders",
 }
 
 warnings = "-1-2-3"
 
+pkgtype(kind: "foreign_library")
+
 options(
-  link: {
-    "js": {
-      "exports": [ "load_model", "dump_result" ],
-      "format": "esm",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

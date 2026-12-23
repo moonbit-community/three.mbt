@@ -3468,7 +3468,7 @@ fn ExrParse::setup_decoder(
       let byte_array = exr_new_typed("Uint16Array", size_number)
       exr_decoder.byte_array = Some(byte_array)
       if fill_alpha {
-        exr_typed_fill(byte_array, 0x3C00, 0, size) // Uint16Array holds half float data, 0x3C00 is 1
+        exr_typed_fill(byte_array, 15360.0, 0, size) // Uint16Array holds half float data, 0x3C00 is 1
       }
     }
     _ => exr_console_error("THREE.EXRLoader: unsupported type: ", output_type)

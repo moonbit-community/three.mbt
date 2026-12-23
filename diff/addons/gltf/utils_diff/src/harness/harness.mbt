@@ -13,16 +13,16 @@ extern "js" fn js_array() -> JsValue = "() => []"
 extern "js" fn js_push(a : JsValue, v : JsValue) -> Unit = "(a, v) => { a.push(v) }"
 
 ///|
-extern "js" fn js_len(a : JsValue) -> Int = "(a) => a.length"
+extern "js" fn js_len(a : JsValue) -> Int32 = "(a) => a.length"
 
 ///|
-extern "js" fn js_at(a : JsValue, i : Int) -> JsValue = "(a, i) => a[i]"
+extern "js" fn js_at(a : JsValue, i : Int32) -> JsValue = "(a, i) => a[i]"
 
 ///|
 extern "js" fn js_num(v : JsValue) -> Double = "(v) => v"
 
 ///|
-extern "js" fn js_int(v : JsValue) -> Int = "(v) => v | 0"
+extern "js" fn js_int(v : JsValue) -> Int32 = "(v) => v | 0"
 
 ///|
 extern "js" fn js_str(v : JsValue) -> String = "(v) => String(v)"
@@ -56,7 +56,7 @@ fn num(v : JsValue, k : String) -> Double {
 }
 
 ///|
-fn int(v : JsValue, k : String) -> Int {
+fn int(v : JsValue, k : String) -> Int32 {
   js_int(v.get(k))
 }
 
@@ -113,7 +113,7 @@ fn jn(x : Double) -> JsValue {
 }
 
 ///|
-fn ji(x : Int) -> JsValue {
+fn ji(x : Int32) -> JsValue {
   JsValue::of(x.to_double())
 }
 
@@ -199,7 +199,7 @@ fn build_attr(
 }
 
 ///|
-fn arg(args : JsValue, i : Int, default : Double) -> Double {
+fn arg(args : JsValue, i : Int32, default : Double) -> Double {
   if i < js_len(args) {
     js_num(js_at(args, i))
   } else {
@@ -285,9 +285,7 @@ fn build_geometry(
   }
   if has(d, "attrs") {
     each(get(d, "attrs"), pair => {
-      ignore(
-        g.set_attribute(str(pair, "0"), build_attr(js_at(pair, 1), bufs)),
-      )
+      ignore(g.set_attribute(str(pair, "0"), build_attr(js_at(pair, 1), bufs)))
     })
   }
   if has(d, "index") {
@@ -434,7 +432,9 @@ fn build_object(
       let m = @core.MeshBasicMaterial::new()
       @core.Mesh::new(
         geometry~,
-        material=if multi { Multiple([m, @core.MeshBasicMaterial::new()]) } else {
+        material=if multi {
+          Multiple([m, @core.MeshBasicMaterial::new()])
+        } else {
           Single(m)
         },
       )
@@ -443,7 +443,9 @@ fn build_object(
       let m = @core.LineBasicMaterial::new()
       @core.Line::new(
         geometry~,
-        material=if multi { Multiple([m, @core.LineBasicMaterial::new()]) } else {
+        material=if multi {
+          Multiple([m, @core.LineBasicMaterial::new()])
+        } else {
           Single(m)
         },
       )
@@ -452,7 +454,9 @@ fn build_object(
       let m = @core.PointsMaterial::new()
       @core.Points::new(
         geometry~,
-        material=if multi { Multiple([m, @core.PointsMaterial::new()]) } else {
+        material=if multi {
+          Multiple([m, @core.PointsMaterial::new()])
+        } else {
           Single(m)
         },
       )
@@ -473,11 +477,11 @@ priv struct Ctx {
 
 ///|
 fn Ctx::new() -> Ctx {
-  { buffers: [], out: js_array() }
+  { buffers: [], out: js_array(), }
 }
 
 ///|
-fn sum_buffer_id(ctx : Ctx, b : @core.InterleavedBuffer) -> Int {
+fn sum_buffer_id(ctx : Ctx, b : @core.InterleavedBuffer) -> Int32 {
   for i, x in ctx.buffers {
     if physical_equal(x, b) {
       return i
@@ -599,7 +603,7 @@ fn sum_node_list(root : @core.Object3D) -> Array[@core.Object3D] {
 }
 
 ///|
-fn index_in(nodes : Array[@core.Object3D], o : @core.Object3D) -> Int {
+fn index_in(nodes : Array[@core.Object3D], o : @core.Object3D) -> Int32 {
   for i, n in nodes {
     if physical_equal(n, o) {
       return i
@@ -628,10 +632,7 @@ fn sum_scene(
             },
           ),
         ),
-        (
-          "p",
-          jnums([n.position.x, n.position.y, n.position.z]),
-        ),
+        ("p", jnums([n.position.x, n.position.y, n.position.z])),
         (
           "q",
           jnums([n.quaternion.x, n.quaternion.y, n.quaternion.z, n.quaternion.w]),
@@ -882,6 +883,7 @@ fn ref_of(
 }
 
 ///|
+#export_name("run_case")
 pub fn run_case(c : JsValue) -> JsValue {
   let bufs = build_buffers(c)
   match str(c, "op") {
@@ -919,7 +921,9 @@ pub fn run_case(c : JsValue) -> JsValue {
       guard build_attr(get(c, "attr"), bufs) is Interleaved(a) else {
         abort("harness: not interleaved")
       }
-      sum_attr_alone(Buffer(@utils.BufferGeometryUtils::deinterleave_attribute(a)))
+      sum_attr_alone(
+        Buffer(@utils.BufferGeometryUtils::deinterleave_attribute(a)),
+      )
     }
     "deinterleaveGeometry" => {
       let g = build_geometry(get(c, "geom"), bufs)
@@ -930,10 +934,7 @@ pub fn run_case(c : JsValue) -> JsValue {
       let a = build_attr(get(c, "attr"), bufs)
       let r = @utils.BufferGeometryUtils::deep_clone_attribute(a)
       let s = sum_attr_alone(Buffer(r))
-      s.set(
-        "sameArray",
-        js_bool(physical_equal(r.array, a.array())),
-      )
+      s.set("sameArray", js_bool(physical_equal(r.array, a.array())))
       s
     }
     "estimateBytesUsed" => {
@@ -971,7 +972,10 @@ pub fn run_case(c : JsValue) -> JsValue {
       obj([
         ("position", sum_attr_alone(r.position_attribute)),
         ("normal", sum_attr_alone(r.normal_attribute)),
-        ("morphedPosition", sum_attr_alone(Buffer(r.morphed_position_attribute))),
+        (
+          "morphedPosition",
+          sum_attr_alone(Buffer(r.morphed_position_attribute)),
+        ),
         ("morphedNormal", sum_attr_alone(Buffer(r.morphed_normal_attribute))),
         (
           "samePosition",
@@ -994,7 +998,10 @@ pub fn run_case(c : JsValue) -> JsValue {
           negate_sign=flag(c, "negateSign"),
         )
       } else {
-        @utils.BufferGeometryUtils::compute_mikktspace_tangents(g, get(c, "mikk"))
+        @utils.BufferGeometryUtils::compute_mikktspace_tangents(
+          g,
+          get(c, "mikk"),
+        )
       }
       let s = sum_geometry(r)
       s.set("same", js_bool(physical_equal(r, g)))

@@ -2,8 +2,8 @@
 
 ///|
 /// The render bundles by bundle group, camera and render context.
-pub struct RenderBundles {
-  priv mut bundles : ChainMap[RenderBundle]
+struct RenderBundles {
+  mut bundles : ChainMap[RenderBundle]
 }
 
 ///|

@@ -88,6 +88,7 @@ fn flow_config(water : @core.Object3D) -> @core.JsValue {
 }
 
 ///|
+#export_name("run_scenario")
 pub fn run_scenario(
   name : String,
   env : @core.JsValue,
@@ -300,9 +301,4 @@ pub fn run_scenario(
     }
     done()
   })
-}
-
-///|
-fn main {
-
 }

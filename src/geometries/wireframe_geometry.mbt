@@ -22,8 +22,8 @@ fn is_unique_edge(
   if edges.contains(hash1) || edges.contains(hash2) {
     false
   } else {
-    edges.add(hash1)
-    edges.add(hash2)
+    edges.insert(hash1)
+    edges.insert(hash2)
     true
   }
 }

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three-pixel-compare/gltf"
 
 import {
@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn render_scene(String, @core.JsValue, (@core.JsValue) -> Unit, (@core.JsValue) -> Unit, force_webgl? : Bool) -> Unit
+pub fn render_scene(String, @core.JsValue, (@core.JsValue) -> Unit, (@core.JsValue) -> Unit, Bool) -> Unit
 
 pub fn scene_names() -> Array[String]
 

@@ -1,5 +1,6 @@
 ///|
 /// Advances the id counters to the values harness/pixel_up.mjs aligns upstream's to.
+#export_name("align_counters")
 pub fn align_counters() -> Unit {
   fn advance(name : String, target : Int32, f : () -> Int32) -> Unit {
     let mut id = f()

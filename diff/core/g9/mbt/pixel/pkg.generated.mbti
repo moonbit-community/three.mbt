@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "moonbit-community/three-g9-diff/pixel"
+
+import {
+  "moonbit-community/three/core",
+}
+
+// Values
+pub fn align_counters() -> Unit
+
+pub fn render_scene(String, @core.JsValue, (@core.JsValue) -> Unit, Bool) -> Unit
+
+pub fn scene_names() -> Array[String]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

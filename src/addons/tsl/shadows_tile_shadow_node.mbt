@@ -596,7 +596,7 @@ pub fn TileShadowNode::update_shadow(
     let shadow = tile_shadow_node_lw(light).shadow.unwrap()
     let _shadow_camera_layer = shadow.camera.layers.mask
     _tile_shadow_node_camera_layers.push(_shadow_camera_layer)
-    if tile_shadow_node_js_and(shadow.camera.layers.mask, 0xFFFFFFFE) == 0.0 {
+    if tile_shadow_node_js_and(shadow.camera.layers.mask, 4294967294.0) == 0.0 { // 0xFFFFFFFE
       shadow.camera.layers.mask = camera.layers.mask
     }
     tile_shadow_node_update_matrices(shadow, light)

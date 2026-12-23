@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three/nodes"
 
 import {
@@ -2416,9 +2416,7 @@ pub fn CanvasTarget::set_viewport(Self, Double, Double, Double, Double, min_dept
 pub fn CanvasTarget::set_viewport_vector(Self, @math.Vector4, min_depth? : Double, max_depth? : Double) -> Unit
 pub impl @core.EventSource for CanvasTarget
 
-pub struct ChainMap[V] {
-  // private fields
-}
+type ChainMap[V]
 pub fn[V] ChainMap::delete(Self[V], Array[@core.JsValue]) -> Bool
 pub fn[V] ChainMap::get(Self[V], Array[@core.JsValue]) -> V?
 pub fn[V] ChainMap::new() -> Self[V]
@@ -8308,9 +8306,7 @@ pub fn RectAreaLightNode::set_ltc(RectAreaLightLtc) -> Unit
 pub impl AnalyticLightNodeClass for RectAreaLightNode
 pub impl NodeClass for RectAreaLightNode
 
-pub struct RefSet[T] {
-  // private fields
-}
+type RefSet[T]
 pub fn[T] RefSet::add(Self[T], T) -> Unit
 pub fn[T] RefSet::clear(Self[T]) -> Unit
 pub fn[T] RefSet::delete(Self[T], T) -> Unit
@@ -8447,9 +8443,7 @@ pub(all) struct RenderBundle {
 }
 pub fn RenderBundle::new(@core.Object3D, @core.Object3D, RenderContext) -> Self
 
-pub struct RenderBundles {
-  // private fields
-}
+type RenderBundles
 pub fn RenderBundles::dispose(Self) -> Unit
 pub fn RenderBundles::get(Self, @core.Object3D, @core.Object3D, RenderContext) -> RenderBundle
 pub fn RenderBundles::new() -> Self
@@ -8551,9 +8545,7 @@ pub(all) struct RenderListBundle {
   render_list : RenderList
 }
 
-pub struct RenderLists {
-  // private fields
-}
+type RenderLists
 pub fn RenderLists::dispose(Self) -> Unit
 pub fn RenderLists::get(Self, @core.Object3D, @core.Object3D, Lighting) -> RenderList
 pub fn RenderLists::new() -> Self

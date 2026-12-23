@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbit-community/three/addons/loaders"
 
 import {
@@ -109,9 +109,7 @@ pub(all) enum GLTFAssociationKey {
   Texture(@core.Texture)
 }
 
-pub struct GLTFAssociations {
-  // private fields
-}
+type GLTFAssociations
 pub fn GLTFAssociations::entries(Self) -> Array[(GLTFAssociationKey, GLTFReference?)]
 pub fn GLTFAssociations::get(Self, GLTFAssociationKey) -> GLTFReference?
 pub fn GLTFAssociations::get_material(Self, @core.Material) -> GLTFReference?

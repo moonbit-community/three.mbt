@@ -6,15 +6,16 @@
 ///|
 /// Base URL of the shared assets (models, textures, decoders); the page sets it from
 /// examples/assets.js before `start`.
-let assets_base : Ref[String] = { val: "../../.repos/three.js/examples/" }
+let assets_base : Ref[String] = { val: "../../.repos/three.js/examples/", }
 
 ///|
+#export_name("set_assets")
 pub fn set_assets(base : String) -> Unit {
   assets_base.val = base
 }
 
 ///|
-struct App {
+priv struct App {
   renderer : @nodes.Renderer
   camera : @core.Object3D
 }
@@ -33,6 +34,7 @@ let bloom_strength : @nodes.Node = @nodes.uniform(0.45)
 /// Creates the renderer on `canvas` (CSS size `width` x `height`), loads the HDR sky and
 /// the helmet, and starts rendering. `on_ready` gets an error message or `None`, plus the
 /// backend name.
+#export_name("start")
 pub fn start(
   canvas : @core.JsValue,
   width : Double,
@@ -115,6 +117,7 @@ pub fn start(
 
 ///|
 /// Follows a new CSS size of the canvas.
+#export_name("resize")
 pub fn resize(width : Double, height : Double) -> Unit {
   guard app.val is Some({ renderer, camera, }) else { return }
   renderer.set_size(width, height, update_style=false)
@@ -124,18 +127,15 @@ pub fn resize(width : Double, height : Double) -> Unit {
 
 ///|
 /// Sets the bloom strength (0 turns it off).
+#export_name("set_bloom")
 pub fn set_bloom(strength : Double) -> Unit {
   @nodes.InputNode::set_value(bloom_strength, Number(strength))
 }
 
 ///|
+#export_name("set_auto_rotate")
 pub fn set_auto_rotate(on : Bool) -> Unit {
   if controls_ref.val is Some(controls) {
     controls.auto_rotate = on
   }
-}
-
-///|
-fn main {
-
 }

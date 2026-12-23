@@ -19,7 +19,7 @@ fn b(l : String, v : Bool) -> Unit {
 }
 
 ///|
-fn ni(l : String, v : Int) -> Unit {
+fn ni(l : String, v : Int32) -> Unit {
   n(l, v.to_double())
 }
 
@@ -153,7 +153,7 @@ fn dump_object(l : String, o : @core.Object3D) -> Unit {
 
 ///|
 fn dispose_all(l : String, helper : @core.Object3D) -> Unit {
-  let parts : Array[Ref[Int]] = []
+  let parts : Array[Ref[Int32]] = []
   helper.traverse(o => {
     let c = Ref(0)
     o.add_event_listener("dispose", _ => c.val += 1)
@@ -162,7 +162,9 @@ fn dispose_all(l : String, helper : @core.Object3D) -> Unit {
       let g = Ref(0)
       o.get_geometry().unwrap().add_event_listener("dispose", _ => g.val += 1)
       parts.push(g)
-      guard o.get_material() is Some(Single(material)) else { abort("material") }
+      guard o.get_material() is Some(Single(material)) else {
+        abort("material")
+      }
       let m = Ref(0)
       material.add_event_listener("dispose", _ => m.val += 1)
       parts.push(m)
@@ -178,7 +180,7 @@ fn v3(x : Double, y : Double, z : Double) -> @math.Vector3 {
 }
 
 ///|
-fn hex(h : Int) -> @math.Color {
+fn hex(h : Int32) -> @math.Color {
   @math.Color::from_hex(h)
 }
 
@@ -202,7 +204,10 @@ fn axes() -> Unit {
         hex(0xff00ff),
       ),
     )
-    dump_geometry("axes" + i.to_string() + ".colored", helper.get_geometry().unwrap())
+    dump_geometry(
+      "axes" + i.to_string() + ".colored",
+      helper.get_geometry().unwrap(),
+    )
     let copy = helper.clone()
     dump_object("axes" + i.to_string() + ".clone", copy)
     same(
@@ -217,7 +222,7 @@ fn axes() -> Unit {
 
 ///|
 fn grid() -> Unit {
-  let params : Array[(Double, Double, Int, Int)] = [
+  let params : Array[(Double, Double, Int32, Int32)] = [
     (5.0, 3.0, 0x444444, 0x888888),
     (7.3, 7.0, 0xff0000, 0x00ff00),
     (1.0, 1.0, 0x444444, 0x888888),
@@ -244,7 +249,7 @@ fn grid() -> Unit {
 
 ///|
 fn polar_grid() -> Unit {
-  let params : Array[(Double, Double, Double, Double, Int, Int)] = [
+  let params : Array[(Double, Double, Double, Double, Int32, Int32)] = [
     (5.0, 1.0, 3.0, 8.0, 0x444444, 0x888888),
     (3.0, 7.0, 0.0, 5.0, 0x444444, 0x888888),
     (2.0, 3.0, 2.0, 3.5, 0x444444, 0x888888),
@@ -272,11 +277,18 @@ fn arrow() -> Unit {
   let first = @helpers.ArrowHelper::new()
   dump_object("arrow.default", first)
   let cases : Array[
-    (@math.Vector3, @math.Vector3, Double, Int, Double?, Double?),
+    (@math.Vector3, @math.Vector3, Double, Int32, Double?, Double?),
   ] = [
     (v3(0.0, 1.0, 0.0), v3(0.0, 0.0, 0.0), 1.0, 0xffff00, None, None),
     (v3(0.0, -1.0, 0.0), v3(0.0, 0.0, 0.0), 2.0, 0xffff00, None, None),
-    (v3(1.0, 1.0, 1.0).normalize(), v3(1.0, 2.0, 3.0), 3.0, 0x00ff00, None, None),
+    (
+      v3(1.0, 1.0, 1.0).normalize(),
+      v3(1.0, 2.0, 3.0),
+      3.0,
+      0x00ff00,
+      None,
+      None,
+    ),
     (
       v3(0.3, -0.2, 0.9).normalize(),
       v3(-1.0, 0.0, 0.5),
@@ -286,7 +298,14 @@ fn arrow() -> Unit {
       None,
     ),
     (v3(-1.0, 0.0, 0.0), v3(0.0, 0.0, 0.0), 0.0, 0xff0000, Some(0.3), Some(0.1)),
-    (v3(0.0, 1.0, 1.0e-3).normalize(), v3(0.0, 0.0, 0.0), 1.0, 0xffff00, None, None),
+    (
+      v3(0.0, 1.0, 1.0e-3).normalize(),
+      v3(0.0, 0.0, 0.0),
+      1.0,
+      0xffff00,
+      None,
+      None,
+    ),
     (
       v3(0.0, 0.99998, js_sqrt(1.0 - 0.99998 * 0.99998)),
       v3(0.0, 0.0, 0.0),
@@ -911,6 +930,7 @@ fn skeleton() -> Unit {
 }
 
 ///|
+#export_name("run_mbt")
 pub fn run_mbt() -> Unit {
   axes()
   grid()
@@ -925,9 +945,4 @@ pub fn run_mbt() -> Unit {
   spot()
   plane()
   skeleton()
-}
-
-///|
-fn main {
-
 }
